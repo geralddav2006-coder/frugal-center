@@ -52,7 +52,7 @@ export function BusinessProfile({
   return (
     <div>
       {preview ? (
-        <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 pt-4 pb-4 sm:px-6 lg:px-8 lg:pb-0">
           <div className="flex flex-col gap-3 rounded-2xl bg-ink p-4 text-white sm:flex-row sm:items-center">
             <Eye className="hidden size-5 shrink-0 text-lime sm:block" aria-hidden />
             <p className="text-[15px] leading-snug">
@@ -65,7 +65,7 @@ export function BusinessProfile({
           </div>
         </div>
       ) : example ? (
-        <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 pt-4 pb-4 sm:px-6 lg:px-8 lg:pb-0">
           <div className="rounded-2xl border border-line bg-paper p-4 text-[15px] leading-snug">
             <strong className="font-extrabold">Example listing.</strong>{" "}
             <span className="text-muted">{b.name.replace(/\.$/, "")} isn&apos;t on Frugal Center yet. This shows what their deals could look like, and none of them can be claimed.</span>
