@@ -116,9 +116,9 @@ export function BusinessForm({
             <Switch checked={!!h} aria-label={`Open on ${DAY_NAMES[DAY_INDEX[d]]}`} onCheckedChange={(on) => set("hours", { ...v.hours, [d]: on ? { open: "09:00", close: "18:00" } : null })} />
             {h ? (
               <div className="ml-auto flex items-center gap-2">
-                <input type="time" aria-label={`${d} opening time`} value={h.open} onChange={(e) => set("hours", { ...v.hours, [d]: { ...h, open: e.target.value } })} className="h-10 rounded-lg border border-line px-2 text-sm" />
+                <input type="time" aria-label={`${d} opening time`} value={h.open} onChange={(e) => set("hours", { ...v.hours, [d]: { ...h, open: e.target.value } })} className="h-10 rounded-lg border border-line px-2 text-base sm:text-sm" />
                 <span className="text-muted">–</span>
-                <input type="time" aria-label={`${d} closing time`} value={h.close} onChange={(e) => set("hours", { ...v.hours, [d]: { ...h, close: e.target.value } })} className="h-10 rounded-lg border border-line px-2 text-sm" />
+                <input type="time" aria-label={`${d} closing time`} value={h.close} onChange={(e) => set("hours", { ...v.hours, [d]: { ...h, close: e.target.value } })} className="h-10 rounded-lg border border-line px-2 text-base sm:text-sm" />
               </div>
             ) : <span className="ml-auto text-sm text-muted">Closed</span>}
           </div>

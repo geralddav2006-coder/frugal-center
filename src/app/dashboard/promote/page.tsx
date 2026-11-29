@@ -115,7 +115,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
           <h2 id="share-h" className="flex items-center gap-2 text-xl font-extrabold"><QrCode className="size-5" aria-hidden /> 3. Share your link</h2>
           <p className="mt-1 text-sm text-muted">Put it in your Instagram bio, website or emails. It opens your page with a follow button, and scans are counted here too.</p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <input readOnly value={shareUrl} aria-label="Your Frugal Center link" className="h-11 min-w-0 flex-1 rounded-full border border-line bg-paper px-4 text-sm font-semibold" />
+            <input readOnly value={shareUrl} aria-label="Your Frugal Center link" className="h-11 min-w-0 flex-1 rounded-full border border-line bg-paper px-4 text-base font-semibold sm:text-sm" />
             <CopyButton text={shareUrl} label="Copy link" />
           </div>
           <Button asChild variant="ghost" className="mt-2 px-0 hover:bg-transparent">

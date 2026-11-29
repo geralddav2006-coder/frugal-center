@@ -51,7 +51,7 @@ export function FilterBar({ defaultRadius }: { defaultRadius: number }) {
         id="sort"
         value={sort}
         onChange={(e) => set("sort", e.target.value === "nearest" ? null : e.target.value)}
-        className="h-9 shrink-0 rounded-full border border-line bg-white px-3 text-sm font-semibold outline-none focus:border-ink"
+        className="h-9 shrink-0 rounded-full border border-line bg-white px-3 text-base font-semibold outline-none sm:text-sm focus:border-ink"
       >
         {SORTS.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
       </select>
@@ -73,7 +73,7 @@ export function FilterBar({ defaultRadius }: { defaultRadius: number }) {
         id="radius"
         value={radius}
         onChange={(e) => set("radius", e.target.value)}
-        className="h-9 shrink-0 rounded-full border border-line bg-white px-3 text-sm font-semibold outline-none focus:border-ink"
+        className="h-9 shrink-0 rounded-full border border-line bg-white px-3 text-base font-semibold outline-none sm:text-sm focus:border-ink"
       >
         {RADII.map((r) => <option key={r} value={r}>Within {r} mi</option>)}
       </select>

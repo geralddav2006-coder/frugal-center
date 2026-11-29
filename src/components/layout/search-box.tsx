@@ -32,7 +32,7 @@ export function SearchBox({ size = "default", className, autoFocus }: { size?: "
         placeholder="Search deals, businesses, services..."
         className={cn(
           "w-full rounded-full border border-line bg-white text-ink placeholder:text-muted/80 outline-none transition focus:border-ink focus:shadow-[var(--shadow-soft)]",
-          hero ? "h-14 pr-16 pl-12 text-base shadow-[var(--shadow-soft)] sm:h-16 sm:pr-[4.5rem] sm:pl-13 sm:text-[17px]" : "h-11 pr-4 pl-11 text-[15px]",
+          hero ? "h-14 pr-16 pl-12 text-base shadow-[var(--shadow-soft)] sm:h-16 sm:pr-[4.5rem] sm:pl-13 sm:text-[17px]" : "h-11 pr-4 pl-11 text-base sm:text-[15px]",
         )}
       />
       {hero ? (

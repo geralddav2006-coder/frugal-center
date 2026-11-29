@@ -31,7 +31,7 @@ export function ShareSavings({ initialUrl, totalLabel, count }: { initialUrl: st
         {url ? (
           <div className="mt-5 grid gap-2">
             <div className="flex gap-2">
-              <input readOnly value={url} aria-label="Share link" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-sm" />
+              <input readOnly value={url} aria-label="Share link" className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 text-base sm:text-sm" />
               <Button
                 variant="outline"
                 onClick={async () => {
