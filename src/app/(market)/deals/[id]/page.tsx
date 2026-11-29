@@ -85,7 +85,7 @@ export default async function DealPage({ params, searchParams }: Props) {
   return (
     <div className="mx-auto max-w-6xl md:px-6 md:pt-6 lg:px-8">
       {preview && !d.viewer_is_member ? (
-        <div className="mx-4 mb-4 flex flex-col gap-2 rounded-2xl bg-ink p-4 text-white sm:flex-row sm:items-center md:mx-0">
+        <div className="mx-4 mt-4 mb-4 flex flex-col gap-2 rounded-2xl bg-ink p-4 text-white sm:flex-row sm:items-center md:mx-0 md:mt-0">
           {previewToken ? (
             <p className="text-[15px]"><strong className="font-extrabold">Preview made for {d.business_name.replace(/\.$/, "")}.</strong> <span className="text-white/75">Customers can&apos;t claim this deal yet.</span></p>
           ) : (
@@ -95,7 +95,7 @@ export default async function DealPage({ params, searchParams }: Props) {
         </div>
       ) : null}
       {d.viewer_is_member && !d.is_live ? (
-        <div className="mx-4 mb-4 flex items-center gap-2 rounded-2xl bg-[#fff4dc] p-3 text-sm font-semibold text-warning md:mx-0">
+        <div className="mx-4 mt-4 mb-4 flex items-center gap-2 rounded-2xl bg-[#fff4dc] p-3 text-sm font-semibold text-warning md:mx-0 md:mt-0">
           <Info className="size-4" aria-hidden /> Preview — customers can&apos;t see this deal right now ({state.reason?.toLowerCase()}).
           <Link className="ml-auto underline" href={`/dashboard/deals/${d.id}`}>Edit</Link>
         </div>
@@ -117,16 +117,22 @@ export default async function DealPage({ params, searchParams }: Props) {
           </div>
           <h1 className="mt-3 text-[28px] leading-tight font-extrabold sm:text-4xl">{d.title}</h1>
 
-          <Link href={businessHref} className="mt-4 flex items-center gap-3 rounded-2xl p-1 -m-1 hover:bg-paper">
-            <BusinessAvatar name={d.business_name} src={d.business_logo} className="size-11" />
-            <div className="min-w-0">
-              <p className="truncate font-bold">{d.business_name}</p>
-              <p className="flex items-center gap-1 text-sm text-muted">
-                <MapPin className="size-3.5" aria-hidden /> {d.address_line}
-                {formatDistance(d.distance_miles) ? ` · ${formatDistance(d.distance_miles)}${d.distance_miles! < 0.1 ? "" : " away"}` : ""}
-              </p>
-            </div>
-          </Link>
+          {/* Follow sits right next to the business, where people decide they like the place. */}
+          <div className="mt-4 flex items-center gap-3">
+            <Link href={businessHref} className="-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-1 hover:bg-paper">
+              <BusinessAvatar name={d.business_name} src={d.business_logo} className="size-11" />
+              <div className="min-w-0">
+                <p className="truncate font-bold">{d.business_name}</p>
+                <p className="flex items-center gap-1 text-sm text-muted">
+                  <MapPin className="size-3.5 shrink-0" aria-hidden /> <span className="truncate">{d.address_line}
+                  {formatDistance(d.distance_miles) ? ` · ${formatDistance(d.distance_miles)}${d.distance_miles! < 0.1 ? "" : " away"}` : ""}</span>
+                </p>
+              </div>
+            </Link>
+            {preview || d.viewer_is_member ? null : (
+              <FollowButton businessId={d.business_id} businessName={d.business_name} initial={d.viewer_follows} signedIn={!!viewer} size="sm" className="shrink-0" />
+            )}
+          </div>
 
           {/* Type-specific availability */}
           <section className="mt-6 rounded-[var(--radius-card)] border border-line bg-paper p-5" aria-label="Availability">
@@ -219,7 +225,6 @@ export default async function DealPage({ params, searchParams }: Props) {
               <p className="line-clamp-2 text-sm text-muted">{d.business_description ?? categoryName(d.category_slug)}</p>
             </div>
             <div className="flex gap-2">
-              <FollowButton businessId={d.business_id} businessName={d.business_name} initial={d.viewer_follows} signedIn={!!viewer} />
               <Link href={businessHref} className="inline-flex h-11 items-center gap-1.5 rounded-full border border-line px-4 text-[15px] font-semibold hover:bg-paper">
                 <Store className="size-4" aria-hidden /> Profile
               </Link>

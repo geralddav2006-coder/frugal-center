@@ -13,6 +13,7 @@ import { formatMoney } from "@/lib/utils";
 import { BusinessAvatar } from "@/components/business-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FollowButton } from "@/components/follow-button";
 import { CancelVoucher, CopyCode, Countdown, VoucherAutoRefresh } from "@/components/vouchers/voucher-live";
 
 export const metadata: Metadata = { title: "Your voucher", robots: { index: false } };
@@ -21,8 +22,13 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
   const { id } = await params;
   const { new: isNew } = await searchParams;
   const viewer = await requireViewer(`/vouchers/${id}`);
-  const v = await getVoucher(await getDb(), viewer.id, id);
+  const db = await getDb();
+  const v = await getVoucher(db, viewer.id, id);
   if (!v) notFound();
+  // Right after claiming is when people like the place most: offer to follow it.
+  const follows = isNew
+    ? (await db.query(`select 1 from public.follows where user_id = $1 and business_id = $2`, [viewer.id, v.business_id])).length > 0
+    : true;
 
   const t = v.terms;
   const price = priceDisplay(t);
@@ -46,10 +52,16 @@ export default async function VoucherPage({ params, searchParams }: { params: Pr
       {isNew && v.state === "active" ? (
         <div className="mb-4 flex items-center gap-3 rounded-2xl bg-lime p-4">
           <PartyPopper className="size-6 shrink-0" aria-hidden />
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="font-extrabold">Deal claimed!</p>
             <p className="text-sm">Show this screen at {t.business_name} to redeem.</p>
           </div>
+        </div>
+      ) : null}
+      {isNew && v.state === "active" && !follows ? (
+        <div className="mb-4 flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+          <p className="min-w-0 flex-1 text-sm"><strong>Follow {t.business_name}</strong> to hear about their next deal first.</p>
+          <FollowButton businessId={v.business_id} businessName={t.business_name} initial={false} signedIn size="sm" className="shrink-0" />
         </div>
       ) : null}
 
