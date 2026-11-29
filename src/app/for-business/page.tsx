@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
+import { Faq } from "@/components/for-business/faq";
 import { getViewer } from "@/server/auth";
 import { FOUNDING_FREE_DAYS } from "@/server/services/billing";
 
@@ -206,16 +207,7 @@ export default async function ForBusinessPage() {
       <section className="bg-paper">
         <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
           <h2 className="text-center text-[26px] font-extrabold sm:text-left sm:text-3xl">Questions</h2>
-          <div className="mt-6 divide-y divide-line border-y border-line">
-            {faq.map(([q, a]) => (
-              <details key={q} className="group py-4 sm:py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[16px] font-bold sm:text-lg">
-                  {q}<span className="text-2xl text-muted transition group-open:rotate-45" aria-hidden>+</span>
-                </summary>
-                <p className="mt-2 text-[15px] text-muted">{a}</p>
-              </details>
-            ))}
-          </div>
+          <Faq items={faq.map(([q, a]) => [q, a] as [string, string])} />
           <div className="mt-10 text-center">
             <Button asChild variant="lime" size="lg" className="w-full sm:w-auto"><Link href={startHref}>{ctaLabel}</Link></Button>
           </div>
