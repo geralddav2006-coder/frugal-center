@@ -5,12 +5,20 @@ import { toast } from "sonner";
 import { uploadImageAction } from "@/app/actions/merchant";
 import { SmartImage } from "@/components/smart-image";
 import { cn } from "@/lib/utils";
+import { prepareImage } from "@/lib/prepare-image";
 
 async function upload(file: File, folder: "logos" | "covers" | "deals") {
+  // Phone photos are shrunk first: they're often 3–10 MB, far over the upload limit.
+  const ready = await prepareImage(file, folder);
   const fd = new FormData();
-  fd.set("file", file);
+  fd.set("file", ready);
   fd.set("folder", folder);
-  const res = await uploadImageAction(fd);
+  let res: Awaited<ReturnType<typeof uploadImageAction>>;
+  try {
+    res = await uploadImageAction(fd);
+  } catch {
+    throw new Error("Upload failed. Check your connection and try again.");
+  }
   if (!res.ok) throw new Error(res.error);
   return res.url;
 }

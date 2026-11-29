@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
   // (countdowns, vouchers, capacity), so routes render dynamically per request
   // and stream through loading.tsx skeletons.
   cacheComponents: false,
+  // Photo uploads go through a Server Action. Photos are shrunk in the browser first (lib/prepare-image),
+  // but allow up to the 5 MB the upload itself accepts, rather than Next's 1 MB default.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   // Dev only: let phones/tablets on the same Wi-Fi (private IP ranges) and
   // Cloudflare quick tunnels load the dev server. Ignored in production builds.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local", "*.trycloudflare.com"],
