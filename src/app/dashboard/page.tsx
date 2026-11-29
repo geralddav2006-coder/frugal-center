@@ -51,7 +51,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         {kpis.map(({ label, value, icon: Icon, hint }) => (
           <div key={label} className="rounded-[var(--radius-card)] border border-line bg-white p-4 last:col-span-2 lg:last:col-span-1" title={hint}>
             <Icon className="size-5 text-muted" aria-hidden />
-            <p className="mt-3 text-2xl font-extrabold tabular">{value}</p>
+            <p className="mt-3 font-display text-2xl font-extrabold tabular">{value}</p>
             <p className="text-[13px] font-semibold text-muted">{label}</p>
           </div>
         ))}

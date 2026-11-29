@@ -60,7 +60,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           return (
             <div key={k.label} className={hero ? "rounded-[var(--radius-card)] bg-ink p-4 text-white" : "rounded-[var(--radius-card)] border border-line bg-white p-4"}>
               <p className={hero ? "text-[13px] font-semibold text-white/70" : "text-[13px] font-semibold text-muted"}>{k.label}</p>
-              <p className={hero ? "mt-1 font-display text-2xl font-extrabold text-lime tabular" : "mt-1 text-2xl font-extrabold tabular"}>{k.value}</p>
+              <p className={hero ? "mt-1 font-display text-2xl font-extrabold text-lime tabular" : "mt-1 font-display text-2xl font-extrabold tabular"}>{k.value}</p>
               {k.note ? <p className={hero ? "text-xs text-white/60" : "text-xs text-muted"}>{k.note}</p> : null}
             </div>
           );

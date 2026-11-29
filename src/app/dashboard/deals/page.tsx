@@ -74,8 +74,8 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
                     <p className="truncate text-sm text-muted">{p.headline}{p.original ? ` (reg. ${p.original})` : ""} · ends {formatDateTime(d.ends_at, membership.timezone)}</p>
                   </div>
                   <div className="hidden shrink-0 gap-6 text-center sm:flex">
-                    <div><p className="text-lg font-extrabold tabular">{d.claims_total}</p><p className="text-xs text-muted">Claims</p></div>
-                    <div><p className="text-lg font-extrabold tabular">{d.redemptions_total}</p><p className="text-xs text-muted">Redeemed</p></div>
+                    <div><p className="font-display text-lg font-extrabold tabular">{d.claims_total}</p><p className="text-xs text-muted">Claims</p></div>
+                    <div><p className="font-display text-lg font-extrabold tabular">{d.redemptions_total}</p><p className="text-xs text-muted">Redeemed</p></div>
                   </div>
                   <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
                 </Link>

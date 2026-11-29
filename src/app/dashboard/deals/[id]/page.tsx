@@ -40,9 +40,9 @@ export default async function EditDealPage({ params }: { params: Promise<{ id: s
           </Link>
         </div>
         <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-xl bg-paper p-3"><p className="text-xl font-extrabold tabular">{deal.claims_total}</p><p className="text-xs text-muted">Claims</p></div>
-          <div className="rounded-xl bg-paper p-3"><p className="text-xl font-extrabold tabular">{deal.redemptions_total}</p><p className="text-xs text-muted">Redemptions</p></div>
-          <div className="rounded-xl bg-paper p-3"><p className="text-xl font-extrabold tabular">{deal.quantity_total != null ? Math.max(0, deal.quantity_total - deal.claimed_count) : deal.type === "appointment" ? deal.slots.reduce((n, s) => n + s.capacity - s.claimed_count, 0) : "∞"}</p><p className="text-xs text-muted">Remaining</p></div>
+          <div className="rounded-xl bg-paper p-3"><p className="font-display text-xl font-extrabold tabular">{deal.claims_total}</p><p className="text-xs text-muted">Claims</p></div>
+          <div className="rounded-xl bg-paper p-3"><p className="font-display text-xl font-extrabold tabular">{deal.redemptions_total}</p><p className="text-xs text-muted">Redemptions</p></div>
+          <div className="rounded-xl bg-paper p-3"><p className="font-display text-xl font-extrabold tabular">{deal.quantity_total != null ? Math.max(0, deal.quantity_total - deal.claimed_count) : deal.type === "appointment" ? deal.slots.reduce((n, s) => n + s.capacity - s.claimed_count, 0) : "∞"}</p><p className="text-xs text-muted">Remaining</p></div>
         </div>
         {deal.moderation_removed_at ? (
           <p className="mt-4 flex gap-2 rounded-xl bg-[#fde8e7] p-3 text-sm text-danger"><Info className="size-4 shrink-0" aria-hidden /> Removed by Frugal Center moderation. It can&apos;t be edited or republished.</p>

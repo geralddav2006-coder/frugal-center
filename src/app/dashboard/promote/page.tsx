@@ -53,7 +53,7 @@ export default async function PromotePage({ searchParams }: { searchParams: Prom
         {tiles.map(({ icon: Icon, label, value, note }, i) => (
           <div key={label} className={cn("rounded-2xl border p-3 sm:rounded-[var(--radius-card)] sm:p-5", i === 1 ? "border-ink bg-ink text-white" : "border-line bg-white")}>
             <p className={cn("flex items-center gap-2 text-xs leading-tight font-semibold sm:text-sm", i === 1 ? "text-white/70" : "text-muted")}><Icon className="hidden size-4 shrink-0 sm:block" aria-hidden /> {label}</p>
-            <p className={cn("mt-1.5 text-3xl font-extrabold tabular sm:mt-2 sm:text-4xl", i === 1 && "text-lime")}>{value}</p>
+            <p className={cn("mt-1.5 font-display text-3xl font-extrabold tabular sm:mt-2 sm:text-4xl", i === 1 && "text-lime")}>{value}</p>
             <p className={cn("mt-1 hidden text-xs sm:block", i === 1 ? "text-white/60" : "text-muted")}>{note}</p>
           </div>
         ))}

@@ -104,8 +104,8 @@ export function Redeemer({ initialToken }: { initialToken: string | null }) {
         <h2 className="mt-3 text-3xl font-extrabold">Redemption Successful</h2>
         <p className="mt-1 text-lg font-semibold">{done.title}</p>
         <div className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-white/70 p-4"><p className="text-xs font-semibold">Collect from customer</p><p className="text-2xl font-extrabold tabular">{formatMoney(done.finalCents, { exact: true })}</p></div>
-          <div className="rounded-2xl bg-white/70 p-4"><p className="text-xs font-semibold">Customer saved</p><p className="text-2xl font-extrabold tabular">{formatMoney(done.savingsCents, { exact: true })}</p></div>
+          <div className="rounded-2xl bg-white/70 p-4"><p className="text-xs font-semibold">Collect from customer</p><p className="font-display text-2xl font-extrabold tabular">{formatMoney(done.finalCents, { exact: true })}</p></div>
+          <div className="rounded-2xl bg-white/70 p-4"><p className="text-xs font-semibold">Customer saved</p><p className="font-display text-2xl font-extrabold tabular">{formatMoney(done.savingsCents, { exact: true })}</p></div>
         </div>
         <p className="mt-4 text-sm">The voucher is now used and can&apos;t be redeemed again.</p>
         <Button size="lg" className="mt-6" onClick={reset}><RotateCcw /> Redeem another</Button>
