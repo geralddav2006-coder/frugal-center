@@ -56,7 +56,8 @@ for (const biz of list) {
   console.log("→", biz.name);
   if (links[biz.name]) { console.log("  already built:", links[biz.name]); continue; }
   // `sample: true` makes a made-up demo business, shown publicly with a "Sample" label.
-  await o.goto(`${B}/for-business/start?${biz.sample ? "sample" : "preview"}=1`); await o.waitForLoadState("networkidle");
+  // `demo: true`: a business in the made-up demo town (ZIP 00000), with deals customers can really claim.
+  await o.goto(`${B}/for-business/start?${biz.demo ? "demo" : biz.sample ? "sample" : "preview"}=1`); await o.waitForLoadState("networkidle");
   await o.fill("#b-name", biz.name);
   await o.selectOption("#b-cat", biz.category);
   if (biz.description) await o.fill("#b-desc", biz.description);
@@ -85,8 +86,8 @@ for (const biz of list) {
     await o.getByRole("button", { name: /Remove Logo/ }).waitFor({ timeout: 60000 });
   }
   await o.getByRole("button", { name: "Create business" }).click();
-  await o.waitForURL(/\/dashboard\?preview=1/, { timeout: 90000 });
-  const link = await o.locator('main a[href^="/p/"], a[href^="/p/"]').first().getAttribute("href");
+  await o.waitForURL(biz.demo ? /\/dashboard\/billing/ : /\/dashboard\?preview=1/, { timeout: 90000 });
+  const link = biz.demo ? null : await o.locator('main a[href^="/p/"], a[href^="/p/"]').first().getAttribute("href");
 
   // The example deal.
   const d = biz.deal; const type = ["promotion", "slow_hours", "appointment"].includes(d.type) ? d.type : "surplus";
@@ -101,9 +102,11 @@ for (const biz of list) {
     await o.fill("#d-orig", String(d.orig)); await o.fill("#d-price", String(d.price));
     if (d.minutes) await o.selectOption("#d-dur", String(d.minutes));
     const times = d.times?.length ? d.times : ["11:00"];
-    for (let i = 0; i < times.length; i++) {
+    // `slotDays: [1, 3, 8]` offers each time on several days ahead (so a demo stays bookable longer).
+    const slots = (d.slotDays?.length ? d.slotDays : [2]).flatMap((day) => times.map((t) => `${workday(day)}T${t}`));
+    for (let i = 0; i < slots.length; i++) {
       if (i > 0) await o.getByRole("button", { name: /Add another time/ }).click();
-      await o.fill(`#slot-${i}`, `${workday(2)}T${times[i]}`);
+      await o.fill(`#slot-${i}`, slots[i]);
     }
   } else if (type !== "surplus") {
     const kind = d.pct ? "percent" : d.off ? "amount_off" : "fixed_price";
@@ -122,11 +125,12 @@ for (const biz of list) {
   } else {
     // Leftovers: the deal stays up for a week so the preview still looks live when you visit.
     await o.fill("#d-orig", String(d.orig)); await o.fill("#d-price", String(d.price)); await o.fill("#d-qty", String(d.qty ?? 10));
-    await o.fill("#d-end", `${workday(7)}T${d.until || "18:00"}`);
+    await o.fill("#d-end", `${workday(d.endDays ?? 7)}T${d.until || "18:00"}`);
   }
   await o.getByRole("button", { name: /Publish now/ }).click();
   await o.waitForURL(/\/dashboard\/deals\/[0-9a-f-]{36}/, { timeout: 90000 });
-  links[biz.name] = `${B.replace("frugal-center.vercel.app", "www.frugal.center")}${link}`;
+  const site = B.replace("frugal-center.vercel.app", "www.frugal.center");
+  links[biz.name] = biz.demo ? `${site}${new URL(o.url()).pathname.replace("/dashboard", "")}` : `${site}${link}`;
   fs.writeFileSync(OUT, JSON.stringify(links, null, 2));
   console.log("  ", links[biz.name]);
 }

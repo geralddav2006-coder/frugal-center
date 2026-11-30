@@ -51,9 +51,19 @@ export async function createPostgresDb(rawUrl: string, opts: { queryTimeoutMs?: 
   const txMs = opts.txTimeoutMs ?? TX_TIMEOUT_MS;
   // Supabase's transaction pooler doesn't support prepared statements, and older versions of it
   // hang on pipelined queries, so each connection runs one query at a time (max_pipeline: 1).
+  // The app passes JSON columns as already-serialized strings (JSON.stringify), as the local database
+  // expects. postgres.js would serialize them again and store a JSON *string* ("{\"a\":1}") instead of
+  // an object, so strings go through untouched and only non-strings are serialized.
+  const json = {
+    to: 3802,
+    from: [114, 3802],
+    serialize: (x: unknown) => (typeof x === "string" ? x : JSON.stringify(x)),
+    parse: (x: string) => JSON.parse(x),
+  };
   const make = () =>
     postgres(cleanDatabaseUrl(rawUrl), {
       prepare: false, max: 4, max_pipeline: 1, idle_timeout: 5, max_lifetime: 300, connect_timeout: 10, onnotice: () => {}, ...sslFor(rawUrl),
+      types: { json },
     });
   let sql = make();
   let lastUsed = 0;
