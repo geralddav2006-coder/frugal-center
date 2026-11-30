@@ -424,12 +424,13 @@ export interface WaitlistDispatch { requested: number; firstDeals: number; email
  */
 export async function dispatchWaitlistForDeal(db: Db, dealId: string): Promise<WaitlistDispatch> {
   const out: WaitlistDispatch = { requested: 0, firstDeals: 0, emails: { sent: 0, notConfigured: 0, failed: 0 } };
-  const [deal] = await db.query<{ id: string; title: string; business_id: string; name: string; city: string; lat: number; lng: number; preview_token: string | null }>(
-    `select d.id, d.title, b.id as business_id, b.name, b.city, b.lat, b.lng, b.preview_token
+  const [deal] = await db.query<{ id: string; title: string; business_id: string; name: string; city: string; lat: number; lng: number; preview_token: string | null; is_demo: boolean }>(
+    `select d.id, d.title, b.id as business_id, b.name, b.city, b.lat, b.lng, b.preview_token, b.is_demo
      from public.deals d join public.businesses b on b.id = d.business_id where d.id = $1`,
     [dealId],
   );
-  if (!deal || deal.preview_token) return out;
+  // Demo-town businesses aren't real, so they never count as "a business you asked for joined".
+  if (!deal || deal.preview_token || deal.is_demo) return out;
   const count = (s: "sent" | "not_configured" | "failed") => {
     if (s === "sent") out.emails.sent++;
     else if (s === "failed") out.emails.failed++;

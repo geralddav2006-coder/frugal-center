@@ -6,6 +6,12 @@ export const MARKETS = [
 
 export type Market = (typeof MARKETS)[number];
 
+/**
+ * A made-up town for demos (claims and redemptions really work). Far from every real launch town,
+ * hidden from the town picker and /launch; entered through /demo and labeled "Demo" everywhere.
+ */
+export const DEMO_TOWN = { name: "Willowbrook Falls", zip: "00000", label: "Willowbrook Falls", lat: 42.44, lng: -72.26 } as const;
+
 export function milesBetween(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const r = (d: number) => (d * Math.PI) / 180;
   const dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);

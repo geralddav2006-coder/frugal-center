@@ -9,15 +9,17 @@ import { EMPTY_BUSINESS } from "@/components/merchant/business-defaults";
 
 export const metadata: Metadata = { title: "Set up your business" };
 
-export default async function StartPage({ searchParams }: { searchParams: Promise<{ preview?: string; sample?: string }> }) {
+export default async function StartPage({ searchParams }: { searchParams: Promise<{ preview?: string; sample?: string; demo?: string }> }) {
   // ?preview=1 builds a private preview page for a business that hasn't joined yet (not linked anywhere).
   // ?sample=1 builds a made-up demo business, shown publicly with a "Sample" label.
   const sp = await searchParams;
   const sample = sp.sample === "1";
   const preview = sample || sp.preview === "1";
   const viewer = await requireViewer(sample ? "/for-business/start?sample=1" : preview ? "/for-business/start?preview=1" : "/for-business/start");
-  if (!preview && viewer.memberships.some((m) => m.role === "owner" && !m.preview_token)) redirect("/dashboard");
-  const areas = await listLaunchAreas(await getDb());
+  // ?demo=1: set up a business in the made-up demo town (see /demo).
+  const demo = sp.demo === "1";
+  if (!preview && !demo && viewer.memberships.some((m) => m.role === "owner" && !m.preview_token && !m.is_demo)) redirect("/dashboard");
+  const areas = await listLaunchAreas(await getDb(), { includeDemo: demo });
   return (
     <div className="min-h-dvh bg-paper">
       <header className="mx-auto flex h-16 max-w-2xl items-center px-4"><Logo suffix="for Business" /></header>

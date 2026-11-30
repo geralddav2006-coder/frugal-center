@@ -2,7 +2,7 @@ import "server-only";
 import { cookies, headers } from "next/headers";
 import type { Viewer } from "./auth";
 import { RADIUS_MILES } from "@/lib/utils";
-import { MARKETS, milesBetween, nearestMarket } from "@/lib/markets";
+import { DEMO_TOWN, MARKETS, milesBetween, nearestMarket } from "@/lib/markets";
 
 export interface ViewerLocation {
   lat: number;
@@ -30,7 +30,12 @@ export const DEFAULT_LOCATION: ViewerLocation = {
 export const MARKET_RADIUS_MILES = 40;
 
 export function inMarket(lat: number, lng: number) {
-  return MARKETS.some((m) => milesBetween({ lat, lng }, m) <= MARKET_RADIUS_MILES);
+  return MARKETS.some((m) => milesBetween({ lat, lng }, m) <= MARKET_RADIUS_MILES) || inDemoTown(lat, lng);
+}
+
+/** The made-up demo town (see DEMO_TOWN). */
+export function inDemoTown(lat: number, lng: number) {
+  return milesBetween({ lat, lng }, DEMO_TOWN) <= 5;
 }
 
 /** First visit with no saved location: start at the launch town nearest the visitor's IP location (Vercel sets these headers). */

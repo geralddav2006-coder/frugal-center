@@ -21,11 +21,13 @@ export interface Membership {
   preview_token: string | null;
   /** A preview also shown publicly, labeled as an example (see setExampleListed). */
   listed_as_example: boolean;
+  /** In the made-up demo town. One account can own any number of these. */
+  is_demo: boolean;
 }
 
 export async function listMemberships(q: Queryable, userId: string) {
   return q.query<Membership>(
-    `select m.business_id, m.role, b.name, b.slug, b.logo_url, b.timezone, b.suspended_at, b.preview_token, b.listed_as_example
+    `select m.business_id, m.role, b.name, b.slug, b.logo_url, b.timezone, b.suspended_at, b.preview_token, b.listed_as_example, b.is_demo
      from public.business_members m join public.businesses b on b.id = m.business_id
      where m.user_id = $1 order by m.created_at`,
     [userId],
@@ -56,7 +58,10 @@ export async function createBusiness(db: Db, userId: string, raw: BusinessInput,
   if (!parsed.success) throw new DomainError("invalid", firstIssue(parsed.error));
   const b = parsed.data;
   const existing = await listMemberships(db, userId);
-  if (!opts.preview && existing.some((m) => m.role === "owner" && !m.preview_token)) {
+  // Businesses in the demo town are demo businesses (labeled "Demo"; one account may own several).
+  const [area] = await db.query<{ is_demo: boolean }>(`select is_demo from public.launch_areas where zip = $1`, [b.zip]);
+  const demo = area?.is_demo === true;
+  if (!opts.preview && !demo && existing.some((m) => m.role === "owner" && !m.preview_token && !m.is_demo)) {
     throw new DomainError("already_owner", "You already own a business on Frugal Center.");
   }
   const previewToken = opts.preview ? randomBytes(24).toString("base64url").replace(/[^A-Za-z0-9]/g, "").slice(0, 20).padEnd(20, "x") : null;
@@ -71,11 +76,11 @@ export async function createBusiness(db: Db, userId: string, raw: BusinessInput,
     }
     const [row] = await q.query<{ id: string; slug: string }>(
       `insert into public.businesses (slug, name, category_slug, description, logo_url, cover_url, address_line, city,
-         state, zip, lat, lng, phone, website, contact_email, hours, created_by, preview_token, is_sample, listed_as_example)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$19) returning id, slug`,
+         state, zip, lat, lng, phone, website, contact_email, hours, created_by, preview_token, is_sample, listed_as_example, is_demo)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$19,$20) returning id, slug`,
       [slug, b.name, b.category_slug, b.description, b.logo_url ?? null, b.cover_url ?? null, b.address_line, b.city,
         b.state, b.zip, coords.lat, coords.lng, b.phone, b.website, b.contact_email, JSON.stringify(b.hours), userId,
-        previewToken, opts.sample === true],
+        previewToken, opts.sample === true, demo],
     );
     await q.query(`insert into public.business_members (business_id, user_id, role) values ($1, $2, 'owner')`, [row!.id, userId]);
     await startFoundingPeriod(q, row!.id);
@@ -117,7 +122,7 @@ export async function claimPreviewBusiness(db: Db, userId: string, token: string
     if (existing.some((m) => m.business_id === biz.id)) {
       throw new DomainError("own_preview", "You built this preview. Send the link to the business owner so they can claim it.");
     }
-    if (existing.some((m) => m.role === "owner" && !m.preview_token)) {
+    if (existing.some((m) => m.role === "owner" && !m.preview_token && !m.is_demo)) {
       throw new DomainError("already_owner", "You already own a business on Frugal Center.");
     }
     await q.query(`delete from public.business_members where business_id = $1`, [biz.id]);
@@ -139,6 +144,12 @@ export async function updateBusiness(db: Db, userId: string, businessId: string,
   const parsed = businessSchema.safeParse(raw);
   if (!parsed.success) throw new DomainError("invalid", firstIssue(parsed.error));
   const b = parsed.data;
+  // A demo business stays in the demo town, and a real one can't move into it.
+  const [cur] = await db.query<{ is_demo: boolean }>(`select is_demo from public.businesses where id = $1`, [businessId]);
+  const [area] = await db.query<{ is_demo: boolean }>(`select is_demo from public.launch_areas where zip = $1`, [b.zip]);
+  if ((cur?.is_demo ?? false) !== (area?.is_demo ?? false)) {
+    throw new DomainError("invalid", cur?.is_demo ? "Demo businesses stay in the demo town." : "Enter your business's real ZIP code.");
+  }
   const coords = await resolveCoords(db, b.zip, b.lat, b.lng);
   await db.query(
     `update public.businesses set name=$2, category_slug=$3, description=$4, logo_url=$5, cover_url=$6, address_line=$7,
