@@ -14,6 +14,7 @@ import { ReportDialog } from "@/components/report-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SignWelcome } from "@/components/business/sign-welcome";
+import { requestTime } from "@/lib/request-time";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -113,7 +114,7 @@ export function BusinessProfile({
             {deals.length ? (
               <div className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2">
                 {deals.map((d) => (
-                  <DealCard key={d.id} deal={d} signedIn={signedIn} preview={preview}
+                  <DealCard key={d.id} deal={d} signedIn={signedIn} preview={preview} now={requestTime()}
                     href={preview ? `/deals/${d.id}?p=${previewToken}` : undefined} />
                 ))}
               </div>

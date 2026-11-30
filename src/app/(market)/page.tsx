@@ -14,6 +14,8 @@ import { formatDistance } from "@/lib/utils";
 import { SmartImage } from "@/components/smart-image";
 import { DealCard } from "@/components/deals/deal-card";
 import { DealRail } from "@/components/deals/deal-rail";
+import { FollowRail } from "@/components/home/follow-rail";
+import { listFollowSuggestions } from "@/server/services/engagement";
 import { CategoryBar } from "@/components/deals/category-bar";
 import { ViewToggle } from "@/components/deals/view-toggle";
 import { SearchBox } from "@/components/layout/search-box";
@@ -22,6 +24,7 @@ import { FlashToast } from "@/components/welcome-toast";
 import { Button } from "@/components/ui/button";
 import { PicksLine, WelcomeCard } from "@/components/home/welcome-card";
 import { INTEREST_COOKIE, WELCOMED_COOKIE, parseInterests } from "@/lib/interests";
+import { requestTime } from "@/lib/request-time";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -33,17 +36,19 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const jar = await cookies();
   const picks = parseInterests(jar.get(INTEREST_COOKIE)?.value);
   const welcomed = jar.get(WELCOMED_COOKIE)?.value === "1";
-  const [s, stats, areas] = await Promise.all([
+  const [s, stats, areas, suggestions] = await Promise.all([
     getHomeSections(db, { lat: loc.lat, lng: loc.lng, radiusMiles: loc.radius }, viewer?.id ?? null, category, picks),
     nearbyStats(db, loc, loc.radius, category),
     welcomed ? Promise.resolve([]) : listLaunchAreas(db),
+    listFollowSuggestions(db, loc, loc.radius, viewer?.id ?? null, 10),
   ]);
   scheduleDueDispatch();
   const livePicks = (s.endingSoon.length >= 3 ? s.endingSoon : s.nearYou).slice(0, 3);
 
   const signedIn = !!viewer;
+  const now = requestTime();
   const rail = (deals: Deal[], priority = false) =>
-    deals.map((d, i) => <DealCard key={d.id} deal={d} signedIn={signedIn} size="rail" priority={priority && i < 2} />);
+    deals.map((d, i) => <DealCard key={d.id} deal={d} signedIn={signedIn} now={now} size="rail" priority={priority && i < 2} />);
   const explore = (extra: Record<string, string>) => {
     const p = new URLSearchParams({ ...(category ? { category } : {}), ...extra });
     return `/explore?${p.toString()}`;
@@ -183,6 +188,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <DealRail title="Deals Near You" subtitle={`Closest first, within ${loc.radius} miles`} href={explore({ sort: "nearest" })} icon={<MapPin className="size-5" aria-hidden />}>
               {rail(s.nearYou, true)}
             </DealRail>
+
+            <FollowRail businesses={suggestions} signedIn={signedIn} />
 
             {s.endingSoon.length ? (
               <DealRail title="Ending Soon" subtitle="Grab these before they're gone" href={explore({ sort: "ending" })} icon={<Clock className="size-5" aria-hidden />}>

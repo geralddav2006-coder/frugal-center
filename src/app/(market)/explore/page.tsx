@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/empty-state";
 import { MarketplaceEmptyState } from "@/components/launch/marketplace-empty";
 import { emptyMarketplaceContext } from "@/server/services/waitlist";
 import { Button } from "@/components/ui/button";
+import { requestTime } from "@/lib/request-time";
 
 export const metadata: Metadata = { title: "Explore deals" };
 
@@ -113,12 +114,12 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
               })}
             />
             <div className="grid content-start gap-x-5 gap-y-8 sm:grid-cols-2 lg:order-1 lg:grid-cols-1 xl:grid-cols-2">
-              {deals.map((d) => <DealCard key={d.id} deal={d} signedIn={!!viewer} />)}
+              {deals.map((d) => <DealCard key={d.id} deal={d} signedIn={!!viewer} now={requestTime()} />)}
             </div>
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {deals.map((d, i) => <DealCard key={d.id} deal={d} signedIn={!!viewer} priority={i < 2} />)}
+            {deals.map((d, i) => <DealCard key={d.id} deal={d} signedIn={!!viewer} now={requestTime()} priority={i < 2} />)}
           </div>
         )}
       </div>

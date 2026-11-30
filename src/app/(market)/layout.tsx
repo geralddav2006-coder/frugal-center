@@ -6,9 +6,11 @@ import { DemoTownBanner } from "@/components/layout/demo-town-banner";
 import { isDemo } from "@/server/env";
 import { getViewer } from "@/server/auth";
 import { getViewerLocation, inDemoTown } from "@/server/location";
+import { PendingFollow } from "@/components/pending-follow";
 
 export default async function MarketLayout({ children }: { children: React.ReactNode }) {
-  const loc = await getViewerLocation(await getViewer());
+  const viewer = await getViewer();
+  const loc = await getViewerLocation(viewer);
   return (
     <>
       {isDemo ? <DemoBanner /> : null}
@@ -17,6 +19,7 @@ export default async function MarketLayout({ children }: { children: React.React
       <main className="min-h-[60dvh]">{children}</main>
       <SiteFooter />
       <MobileTabBar />
+      <PendingFollow signedIn={!!viewer} />
     </>
   );
 }

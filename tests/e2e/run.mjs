@@ -295,7 +295,7 @@ async function main() {
     await p.getByText(/Founding business: free until/).first().waitFor();
     if (await p.getByText(/isn't active/).count()) throw new Error("Founding business shown as inactive");
     // Straight to a live deal, no plan or card needed
-    await p.getByRole("link", { name: "Post your first deal" }).click();
+    await p.getByRole("link", { name: "Post a deal" }).click();
     await p.waitForURL(/\/dashboard\/deals\/new/);
     await p.goto(`${BASE}/dashboard/deals/new?type=surplus`);
     await p.fill("#d-title", "Grand opening muffins");
@@ -323,7 +323,7 @@ async function main() {
     await p.fill("input[name=password]", PASSWORD);
     await p.click("button[type=submit]");
     await p.waitForURL(/\/business\/broadway-bakery/, { timeout: 60000 });
-    await p.getByText("You're following Broadway Bakery.").waitFor({ timeout: 20000 });
+    await p.getByText("You're following Broadway Bakery.", { exact: true }).first().waitFor({ timeout: 20000 });
     await ctx.close();
     await owner.goto(`${BASE}/dashboard/promote`);
     const [scans1, fromSigns1] = await tiles();

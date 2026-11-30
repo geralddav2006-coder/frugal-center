@@ -1,5 +1,6 @@
 import type { Queryable } from "../db/types";
 import { audit, DomainError, rateLimit } from "./common";
+import { LIVE_DEAL_SQL } from "./discovery";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -66,6 +67,37 @@ export async function listSuggestedBusinesses(q: Queryable, userId: string | nul
        and not exists (select 1 from public.follows f where f.business_id = b.id and f.user_id = $1::uuid)
      order by followers desc, b.created_at desc limit $2`,
     [userId, limit],
+  );
+}
+
+export interface FollowSuggestion {
+  id: string;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  cover_url: string | null;
+  category_slug: string;
+  followers: number;
+  live_deals: number;
+  distance_miles: number;
+}
+
+/** Nearby businesses on Frugal Center the viewer doesn't follow yet: ones with live deals first, then closest. */
+export async function listFollowSuggestions(q: Queryable, loc: { lat: number; lng: number }, radiusMiles: number, userId: string | null, limit = 10) {
+  return q.query<FollowSuggestion>(
+    `select * from (
+       select b.id, b.name, b.slug, b.logo_url, b.cover_url, b.category_slug,
+         (select count(*)::int from public.follows f where f.business_id = b.id) as followers,
+         (select count(*)::int from public.deals d where d.business_id = b.id and ${LIVE_DEAL_SQL}) as live_deals,
+         public.distance_miles($1, $2, b.lat, b.lng)::float8 as distance_miles
+       from public.businesses b
+       where b.suspended_at is null and b.preview_token is null
+         and public.distance_miles($1, $2, b.lat, b.lng) <= $3
+         and not exists (select 1 from public.follows f where f.business_id = b.id and f.user_id = $4::uuid)
+     ) x
+     order by (live_deals > 0) desc, live_deals desc, followers desc, distance_miles asc
+     limit $5`,
+    [loc.lat, loc.lng, radiusMiles, userId, limit],
   );
 }
 

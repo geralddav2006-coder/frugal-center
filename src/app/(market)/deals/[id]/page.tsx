@@ -7,11 +7,12 @@ import { getDb } from "@/server/db";
 import { getViewerLocation } from "@/server/location";
 import { getDealDetail, type DealDetail } from "@/server/services/discovery";
 import { DEAL_TYPE_META, categoryName, priceDisplay, windowLabel } from "@/lib/deals";
-import { formatDateTime, formatDayTime, timeLeft } from "@/lib/time";
+import { formatDateTime, formatDayTime } from "@/lib/time";
 import { formatDistance, formatMoney } from "@/lib/utils";
 import { requestTime } from "@/lib/request-time";
 import { Gallery } from "@/components/deals/gallery";
 import { ClaimPanel } from "@/components/deals/claim-panel";
+import { CountdownTiles } from "@/components/deals/countdown";
 import { FavoriteButton } from "@/components/deals/favorite-button";
 import { FollowButton } from "@/components/follow-button";
 import { BusinessAvatar } from "@/components/business-avatar";
@@ -63,6 +64,9 @@ export default async function DealPage({ params, searchParams }: Props) {
   const left = d.quantity_total != null ? Math.max(0, d.quantity_total - d.claimed_count) : null;
   const savingsLabel = price.savingsCents ? `You save ${formatMoney(price.savingsCents)}` : price.variable ? `${price.badge} — discount applied to your bill` : null;
   const now = requestTime();
+  // Live countdown to the deal's end (or the next open appointment), hidden once sold out.
+  const countdownTarget = d.type === "appointment" ? d.next_slot_at : left === 0 ? null : d.ends_at;
+  const countdownTo = countdownTarget && new Date(countdownTarget).getTime() > now ? new Date(countdownTarget).toISOString() : null;
   const slots = d.slots.map((s) => ({ id: s.id, startsAt: new Date(s.starts_at).toISOString(), left: s.capacity - s.claimed_count, past: new Date(s.starts_at).getTime() <= now }));
   const panelProps = {
     dealId: d.id,
@@ -143,13 +147,8 @@ export default async function DealPage({ params, searchParams }: Props) {
             {d.type === "surplus" ? (
               <>
                 <p className="mt-2 text-[15px]">
-                  {left === 0 ? "Sold out" : `${left} of ${d.quantity_total} left`} · Pick up by <strong>{formatDayTime(d.ends_at, d.timezone)}</strong>
+                  {left === 0 ? "Sold out · " : ""}Pick up by <strong>{formatDayTime(d.ends_at, d.timezone)}</strong>
                 </p>
-                {d.quantity_total ? (
-                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={d.quantity_total} aria-valuenow={left ?? 0} aria-label="Quantity remaining">
-                    <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(4, ((left ?? 0) / d.quantity_total) * 100)}%` }} />
-                  </div>
-                ) : null}
               </>
             ) : d.type === "appointment" ? (
               <p className="mt-2 text-[15px]">
@@ -158,18 +157,22 @@ export default async function DealPage({ params, searchParams }: Props) {
             ) : d.type === "promotion" ? (
               <p className="mt-2 text-[15px]">
                 Valid any time the business is open, through <strong>{formatDateTime(d.ends_at, d.timezone)}</strong>.
-                {left != null ? ` ${left} of ${d.quantity_total} vouchers left.` : ""}
               </p>
             ) : (
               <p className="mt-2 text-[15px]">
                 Valid <strong>{windowLabel(d)}</strong> only, through {formatDateTime(d.ends_at, d.timezone)}.
-                {left != null ? ` ${left} vouchers left.` : ""}
               </p>
             )}
-            {state.claimable && (d.type === "surplus" || d.type === "appointment") && new Date(d.type === "appointment" ? (d.next_slot_at ?? d.ends_at) : d.ends_at).getTime() - now < 24 * 3600000 ? (
-              <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold">
-                <Clock className="size-3.5" aria-hidden /> {d.type === "appointment" ? "Next slot in" : "Ends in"} {timeLeft(d.type === "appointment" ? d.next_slot_at! : d.ends_at)}
-              </p>
+            {d.quantity_total ? (
+              <div className="mt-3">
+                <div className="h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-line" role="progressbar" aria-valuemin={0} aria-valuemax={d.quantity_total} aria-valuenow={left ?? 0} aria-label="Quantity remaining">
+                  <div className="h-full rounded-full bg-lime" style={{ width: `${Math.max(4, ((left ?? 0) / d.quantity_total) * 100)}%` }} />
+                </div>
+                <p className="mt-1.5 text-xs font-bold text-lime-ink">{left === 0 ? "All claimed" : `${left} of ${d.quantity_total} left`}</p>
+              </div>
+            ) : null}
+            {countdownTo ? (
+              <CountdownTiles className="mt-4" to={countdownTo} serverNow={now} label={d.type === "appointment" ? "Next open slot in" : "Deal ends in"} />
             ) : null}
           </section>
 
@@ -252,7 +255,7 @@ export default async function DealPage({ params, searchParams }: Props) {
         <div className="mx-auto flex max-w-xl items-center gap-4">
           <div className="min-w-0">
             <p className="flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold">{price.headline}</span>
+              <span className="font-display text-xl font-extrabold tabular">{price.headline}</span>
               {price.original ? <span className="text-sm text-muted line-through">{price.original}</span> : null}
             </p>
             <p className="truncate text-xs font-semibold text-lime-ink">{savingsLabel}</p>

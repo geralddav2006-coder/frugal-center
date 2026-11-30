@@ -5,7 +5,8 @@ import { DEAL_TYPE_META, priceDisplay } from "@/lib/deals";
 import { cn, formatDistance } from "@/lib/utils";
 import { SmartImage } from "../smart-image";
 import { FavoriteButton } from "./favorite-button";
-import { availabilityLabel, urgencyLabel } from "./deal-labels";
+import { availabilityLabel } from "./deal-labels";
+import { CountdownPill } from "./countdown";
 
 export function DealCard({
   deal,
@@ -15,6 +16,7 @@ export function DealCard({
   size = "default",
   href,
   preview = false,
+  now,
 }: {
   deal: Deal;
   signedIn: boolean;
@@ -25,10 +27,13 @@ export function DealCard({
   href?: string;
   /** On a private preview page: no saving. */
   preview?: boolean;
+  /** Server render time, so the countdown renders on the server too (pass requestTime()). */
+  now?: number;
 }) {
   const price = priceDisplay(deal);
   const distance = formatDistance(deal.distance_miles);
-  const urgency = urgencyLabel(deal);
+  const left = deal.quantity_total == null ? null : deal.quantity_total - deal.claimed_count;
+  const countdownTo = deal.type === "appointment" ? deal.next_slot_at : left != null && left <= 0 ? null : deal.ends_at;
   return (
     <Link
       href={href ?? `/deals/${deal.id}`}
@@ -44,7 +49,7 @@ export function DealCard({
           className="transition-transform duration-500 group-hover:scale-[1.03]"
         />
         <div className="absolute top-3 right-14 left-3 flex flex-wrap gap-1.5">
-          <span className="rounded-full bg-lime px-2.5 py-1 text-[12px] font-extrabold tracking-wide text-ink shadow-sm">{price.badge}</span>
+          <span className="rounded-full bg-lime px-2.5 py-1 font-display text-[12px] font-extrabold tracking-wide text-ink shadow-sm">{price.badge}</span>
           {deal.is_example && !preview ? <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold tracking-wide text-ink shadow-sm">{deal.is_sample ? "Sample" : "Example"}</span> : null}
           {deal.is_demo ? <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-extrabold tracking-wide text-ink shadow-sm">Demo</span> : null}
         </div>
@@ -52,6 +57,7 @@ export function DealCard({
         <span className="absolute bottom-3 left-3 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
           {DEAL_TYPE_META[deal.type].short}
         </span>
+        {countdownTo ? <CountdownPill to={new Date(countdownTo).toISOString()} serverNow={now} label={deal.type === "appointment" ? "Slot in" : undefined} className="absolute right-3 bottom-3" /> : null}
       </div>
       <div className="px-0.5 pt-3">
         <div className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
@@ -68,13 +74,13 @@ export function DealCard({
         </div>
         <h3 className="mt-0.5 line-clamp-1 text-[16px] font-bold tracking-tight text-ink">{deal.title}</h3>
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="text-[17px] font-extrabold text-ink">{price.headline}</span>
-          {price.original ? <span className="text-sm text-muted line-through decoration-muted/60">{price.original}</span> : null}
+          <span className="font-display text-[18px] font-extrabold text-ink tabular">{price.headline}</span>
+          {price.original ? <span className="font-display text-sm text-muted tabular line-through decoration-muted/60">{price.original}</span> : null}
           {price.variable ? <span className="text-sm text-muted">your bill</span> : null}
         </div>
         <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted">
           <Clock3 className="size-3.5 shrink-0" aria-hidden />
-          <span className="truncate">{urgency ?? availabilityLabel(deal)}</span>
+          <span className="truncate">{availabilityLabel(deal)}</span>
         </div>
       </div>
     </Link>

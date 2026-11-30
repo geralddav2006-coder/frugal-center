@@ -2,6 +2,17 @@
 @import "tw-animate-css";
 
 /* Frugal Center design tokens */
+/* Every number on the site in the expanded display face: Archivo, digits/$/% only, pinned to 125% width.
+   It sits first in the body font stack, and unicode-range makes the browser use it just for those characters. */
+@font-face {
+  font-family: "FC Digits";
+  src: url("/fonts/archivo-digits.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 125%;
+  font-display: swap;
+  unicode-range: U+0024-0025, U+0030-0039;
+}
+
 @theme {
   /* Brand green. Token names stay "lime" so every component picks it up.
      Alternatives from the options sheet (main / soft / ink):
@@ -25,7 +36,7 @@
   --color-border: var(--color-line);
   --color-ring: #191919;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "FC Digits", var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-archivo), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Roboto Mono", Menlo, monospace;
 

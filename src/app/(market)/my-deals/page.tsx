@@ -15,6 +15,7 @@ import { DealCard } from "@/components/deals/deal-card";
 import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { requestTime } from "@/lib/request-time";
 
 export const metadata: Metadata = { title: "My Deals" };
 
@@ -68,7 +69,7 @@ export default async function MyDealsPage({ searchParams }: { searchParams: Prom
         ) : tab === "saved" ? (
           saved.length ? (
             <>
-              <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">{saved.map((d) => <DealCard key={d.id} deal={d} signedIn />)}</div>
+              <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">{saved.map((d) => <DealCard key={d.id} deal={d} signedIn now={requestTime()} />)}</div>
               {savedEnded ? <p className="mt-6 text-sm text-muted">{savedEnded} saved {savedEnded === 1 ? "deal has" : "deals have"} ended and {savedEnded === 1 ? "is" : "are"} hidden.</p> : null}
             </>
           ) : (

@@ -1,28 +1,33 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Heart, Store } from "lucide-react";
-import { requireViewer } from "@/server/auth";
+import { getViewer } from "@/server/auth";
 import { getDb } from "@/server/db";
-import { listFollowing, listSuggestedBusinesses } from "@/server/services/engagement";
+import { getViewerLocation } from "@/server/location";
+import { listFollowSuggestions, listFollowing } from "@/server/services/engagement";
+import { FollowCard } from "@/components/home/follow-rail";
 import { categoryName } from "@/lib/deals";
 import { pluralize } from "@/lib/utils";
 import { BusinessAvatar } from "@/components/business-avatar";
 import { FollowButton } from "@/components/follow-button";
-import { SmartImage } from "@/components/smart-image";
-import { EmptyState } from "@/components/empty-state";
 import { NotifyToggle } from "./notify-toggle";
 
 export const metadata: Metadata = { title: "Following" };
 
 export default async function FollowingPage() {
-  const viewer = await requireViewer("/following");
+  const viewer = await getViewer();
   const db = await getDb();
-  const [following, suggested] = await Promise.all([listFollowing(db, viewer.id), listSuggestedBusinesses(db, viewer.id, 6)]);
+  const loc = await getViewerLocation(viewer);
+  // Signed out: still show who's nearby, with one-tap Follow (it finishes after they sign up).
+  const [following, suggested] = await Promise.all([
+    viewer ? listFollowing(db, viewer.id) : Promise.resolve([]),
+    listFollowSuggestions(db, loc, loc.radius, viewer?.id ?? null, 12),
+  ]);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <h1 className="text-3xl font-extrabold">Following</h1>
-      <p className="mt-1 text-muted">Get notified the moment your favorite places post a deal. <Link href="/profile#notifications" className="font-semibold text-ink underline-offset-4 hover:underline">Notification settings</Link></p>
+      <p className="mt-1 text-muted">Get notified the moment your favorite places post a deal.{viewer ? <> <Link href="/profile#notifications" className="font-semibold text-ink underline-offset-4 hover:underline">Notification settings</Link></> : null}</p>
 
       {following.length ? (
         <ul className="mt-6 grid gap-3">
@@ -46,28 +51,25 @@ export default async function FollowingPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState className="mt-6" icon={<Heart />} title="You're not following anyone yet">
-          Follow businesses you love and we&apos;ll tell you when they post new deals — even when they have nothing live today.
-        </EmptyState>
+        <div className="mt-6 flex items-start gap-3 rounded-[var(--radius-card)] bg-lime-soft p-4">
+          <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-lime"><Heart className="size-5" aria-hidden /></div>
+          <div className="min-w-0 flex-1 text-[15px]">
+            <p>
+              <strong className="font-extrabold">{viewer ? "You're not following anyone yet." : "Follow the places you love."}</strong>{" "}
+              <span className="text-ink/75">{viewer ? "Tap Follow below and we'll tell you when they post new deals." : "Tap Follow below. It takes a free account, and we'll tell you the moment they post a deal."}</span>
+            </p>
+            {viewer ? null : <Link href="/login?next=/following" className="mt-1.5 inline-block text-sm font-bold underline underline-offset-4">I have an account</Link>}
+          </div>
+        </div>
       )}
 
       {suggested.length ? (
-        <section className="mt-12">
-          <h2 className="flex items-center gap-2 text-xl font-extrabold"><Store className="size-5" aria-hidden /> Popular near you</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className={following.length ? "mt-12" : "mt-8"}>
+          <h2 className="flex items-center gap-2 text-xl font-extrabold"><Store className="size-5" aria-hidden /> Near {loc.label}</h2>
+          <p className="mt-0.5 text-sm text-muted">Businesses with live deals first</p>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {suggested.map((b) => (
-              <div key={b.id} className="overflow-hidden rounded-[var(--radius-card)] border border-line">
-                <Link href={`/business/${b.slug}`} className="relative block h-28 bg-mist">
-                  <SmartImage src={b.cover_url} alt="" sizes="400px" fallbackLabel={b.name} />
-                </Link>
-                <div className="flex items-center gap-3 p-4">
-                  <div className="min-w-0 flex-1">
-                    <Link href={`/business/${b.slug}`} className="block truncate font-bold hover:underline">{b.name}</Link>
-                    <p className="text-sm text-muted">{categoryName(b.category_slug)} · {pluralize(b.followers, "follower")}</p>
-                  </div>
-                  <FollowButton businessId={b.id} businessName={b.name} initial={false} signedIn size="sm" />
-                </div>
-              </div>
+              <FollowCard key={b.id} b={b} signedIn={!!viewer} className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-white" />
             ))}
           </div>
         </section>

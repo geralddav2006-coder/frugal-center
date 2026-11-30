@@ -5,6 +5,7 @@ import { Check, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { toggleFollowAction } from "@/app/actions/customer";
+import { rememberPendingFollow } from "@/components/pending-follow";
 
 export function FollowButton({
   businessId,
@@ -36,7 +37,9 @@ export function FollowButton({
       className={className}
       onClick={() => {
         if (!signedIn) {
-          router.push(`/login?next=${encodeURIComponent(location.pathname)}`);
+          // Finish the follow right after they create an account (or sign in), back on this page.
+          rememberPendingFollow(businessId, businessName);
+          router.push(`/signup?next=${encodeURIComponent(location.pathname + location.search)}`);
           return;
         }
         start(async () => {
