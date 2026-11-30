@@ -1,4 +1,4 @@
-/** What a visitor picks on the first-visit welcome card. Each maps to a deal category. */
+/** Interest groups, each mapping to a deal category. */
 export const INTERESTS = [
   { slug: "food-drink", emoji: "☕", label: "Food & coffee" },
   { slug: "beauty-wellness", emoji: "💅", label: "Hair, nails & spa" },
@@ -7,10 +7,7 @@ export const INTERESTS = [
   { slug: "shopping", emoji: "🛍️", label: "Shopping" },
 ] as const;
 
-export const INTEREST_COOKIE = "fc_interests";
-export const WELCOMED_COOKIE = "fc_welcomed";
-
-/** Valid category slugs from the cookie value ("food-drink,services"). */
+/** Valid category slugs from a comma list ("food-drink,services"). */
 export function parseInterests(raw: string | undefined | null): string[] {
   if (!raw) return [];
   const known = new Set<string>(INTERESTS.map((i) => i.slug));
