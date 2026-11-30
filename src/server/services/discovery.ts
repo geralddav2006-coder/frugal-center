@@ -260,8 +260,9 @@ export async function getDealDetail(
   const { preview_match: previewMatch, listed_as_example: listedAsExample, ...deal } = row;
   // Public visibility: published/ended deals of non-suspended businesses that were not removed.
   // A private preview's deals are visible only through its secret link.
+  // A preview's made-up deal disappears entirely once it's ended, so an old link can't pass it off as real.
   const publicVisible =
-    (deal.status === "published" || deal.status === "ended") && !deal.moderation_removed_at && !deal.business_suspended &&
+    (deal.status === "published" || (deal.status === "ended" && !deal.is_preview)) && !deal.moderation_removed_at && !deal.business_suspended &&
     (!deal.is_preview || previewMatch || listedAsExample);
   if (!publicVisible && !deal.viewer_is_member) return null;
   if (deal.is_preview) {

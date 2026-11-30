@@ -5,7 +5,7 @@ import {
   getBusinessByPreviewToken, getBusinessBySlug, getDealDetail, listLiveDeals, nearbyStats,
 } from "@/server/services/discovery";
 import { claimDeal } from "@/server/services/claims";
-import { claimPreviewBusiness, createBusiness, listMemberships, publishDeal, saveDeal, setExampleListed } from "@/server/services/merchant";
+import { claimPreviewBusiness, createBusiness, endDeal, listMemberships, publishDeal, saveDeal, setExampleListed } from "@/server/services/merchant";
 import { getSubscription } from "@/server/services/billing";
 import { setFollow } from "@/server/services/engagement";
 import { DomainError } from "@/server/services/common";
@@ -106,6 +106,19 @@ describe("private previews", () => {
     expect(deal).not.toHaveProperty("listed_as_example");
     await expectCode(claimDeal(db, customer, dealId, null), "not_found");
     await expectCode(setFollow(db, customer, bizId, true), "not_found");
+  });
+
+  it("drop an ended made-up deal entirely, even from the private link", async () => {
+    const extra = await saveDeal(db, builder, bizId, {
+      type: "surplus", title: "Old preview deal", images: [], original_price: 10, deal_price: 4, quantity_total: 5,
+      starts_at: local(-1), ends_at: local(5),
+    });
+    await publishDeal(db, builder, extra.id);
+    expect(await getDealDetail(db, extra.id, WAKEFIELD, customer, token)).not.toBeNull();
+    await endDeal(db, builder, extra.id);
+    expect(await getDealDetail(db, extra.id, WAKEFIELD, customer, token)).toBeNull();
+    expect(await getDealDetail(db, extra.id, WAKEFIELD, null, null)).toBeNull();
+    expect(await getDealDetail(db, extra.id, WAKEFIELD, builder, token)).not.toBeNull(); // the builder can still see it
   });
 
   it("hand the page to the real owner, who reviews the paused deal before going live", async () => {
