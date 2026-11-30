@@ -119,3 +119,53 @@
 }
 .leaflet-container { font-family: var(--font-sans); background: var(--color-mist); }
 .leaflet-div-icon { background: transparent; border: 0; }
+
+/* ---------------------------------------------------------------------------
+   Christmas theme. On while <html data-season="christmas"> (see src/lib/season.ts).
+   --------------------------------------------------------------------------- */
+.holiday-only { display: none; }
+[data-season="christmas"] .holiday-only { display: block; }
+
+[data-season="christmas"] .holiday-ribbon {
+  background: repeating-linear-gradient(135deg, #c8161e 0 16px, #b8121a 16px 32px);
+}
+
+/* String lights hanging under the header */
+[data-season="christmas"] .holiday-lights::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -17px;
+  height: 18px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='18' viewBox='0 0 88 18'%3E%3Cpath d='M0 2 Q22 8 44 2 T88 2' stroke='%232c3b2e' stroke-width='1.3' fill='none'/%3E%3Crect x='9.5' y='4' width='3' height='3' rx='.8' fill='%233d4a3f'/%3E%3Cellipse cx='11' cy='11' rx='3.6' ry='5' fill='%23ff3b3b'/%3E%3Crect x='31.5' y='3.6' width='3' height='3' rx='.8' fill='%233d4a3f'/%3E%3Cellipse cx='33' cy='10.6' rx='3.6' ry='5' fill='%23ffc93c'/%3E%3Crect x='53.5' y='3.6' width='3' height='3' rx='.8' fill='%233d4a3f'/%3E%3Cellipse cx='55' cy='10.6' rx='3.6' ry='5' fill='%232ef27a'/%3E%3Crect x='75.5' y='4' width='3' height='3' rx='.8' fill='%233d4a3f'/%3E%3Cellipse cx='77' cy='11' rx='3.6' ry='5' fill='%234aa8ff'/%3E%3C/svg%3E") repeat-x 0 0 / 88px 18px;
+  filter: drop-shadow(0 0 3px rgb(255 214 90 / 0.55));
+  animation: holiday-twinkle 2.6s ease-in-out infinite;
+}
+@keyframes holiday-twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px rgb(255 214 90 / 0.7)); }
+  50% { opacity: 0.78; filter: drop-shadow(0 0 1px rgb(255 214 90 / 0.3)); }
+}
+
+/* Snowfall behind hero sections */
+.snowfall span {
+  position: absolute;
+  top: -4%;
+  border-radius: 9999px;
+  background: #c3dbea;
+  box-shadow: 0 0 2px rgb(150 190 215 / 0.6);
+  opacity: 0.95;
+  animation-name: holiday-snow;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes holiday-snow {
+  0% { top: -4%; transform: translateX(0); }
+  50% { transform: translateX(14px); }
+  100% { top: 104%; transform: translateX(-6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none !important; }
+  [data-season="christmas"] .holiday-lights::after { animation: none; }
+}

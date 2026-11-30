@@ -11,6 +11,7 @@ import { BusinessAvatar } from "@/components/business-avatar";
 import { MobileDashboardNav, SidebarNav } from "@/components/merchant/dashboard-nav";
 import { BusinessSwitcher } from "@/components/merchant/business-switcher";
 import { ExampleToggle } from "@/components/merchant/example-toggle";
+import { HolidayHat } from "@/components/holiday/holiday";
 
 export const metadata = { title: { default: "Dashboard", template: "%s · Frugal Center for Business" }, robots: { index: false } };
 
@@ -48,8 +49,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </aside>
 
       <div className="min-w-0 pb-28 lg:pb-10">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur-lg lg:hidden">
-          <Link href="/dashboard" aria-label="Dashboard home"><LogoMark /></Link>
+        <header className="holiday-lights sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white/90 px-4 backdrop-blur-lg lg:hidden">
+          <Link href="/dashboard" aria-label="Dashboard home" className="relative"><LogoMark /><HolidayHat /></Link>
           <p className="min-w-0 truncate font-bold">{membership.name}</p>
           <span className="ml-auto rounded-full bg-mist px-2 py-0.5 text-xs font-semibold capitalize">{membership.role}</span>
         </header>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Faq } from "@/components/for-business/faq";
 import { getViewer } from "@/server/auth";
 import { FOUNDING_FREE_DAYS } from "@/server/services/billing";
+import { HolidayRibbon } from "@/components/holiday/holiday";
 
 export const metadata: Metadata = {
   title: "Frugal Center for Business — start free, no commissions",
@@ -45,7 +46,8 @@ export default async function ForBusinessPage() {
 
   return (
     <div className="bg-white pb-24 sm:pb-0">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur-xl">
+      <HolidayRibbon business href="/for-business/start" />
+      <header className="holiday-lights sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Logo suffix="for Business" />
           <nav className="ml-auto flex items-center gap-1">

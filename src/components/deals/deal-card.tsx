@@ -6,7 +6,7 @@ import { cn, formatDistance } from "@/lib/utils";
 import { SmartImage } from "../smart-image";
 import { FavoriteButton } from "./favorite-button";
 import { availabilityLabel } from "./deal-labels";
-import { CountdownPill } from "./countdown";
+import { CountdownInline } from "./countdown";
 
 export function DealCard({
   deal,
@@ -57,7 +57,6 @@ export function DealCard({
         <span className="absolute bottom-3 left-3 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
           {DEAL_TYPE_META[deal.type].short}
         </span>
-        {countdownTo ? <CountdownPill to={new Date(countdownTo).toISOString()} serverNow={now} label={deal.type === "appointment" ? "Slot in" : undefined} className="absolute right-3 bottom-3" /> : null}
       </div>
       <div className="px-0.5 pt-3">
         <div className="flex items-center gap-1.5 text-[13px] font-semibold text-muted">
@@ -78,8 +77,15 @@ export function DealCard({
           {price.original ? <span className="font-display text-sm text-muted tabular line-through decoration-muted/60">{price.original}</span> : null}
           {price.variable ? <span className="text-sm text-muted">your bill</span> : null}
         </div>
-        <div className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted">
-          <Clock3 className="size-3.5 shrink-0" aria-hidden />
+        <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted">
+          {countdownTo ? (
+            <>
+              <CountdownInline to={new Date(countdownTo).toISOString()} serverNow={now} label={deal.type === "appointment" ? "Slot in" : "Ends in"} />
+              <span aria-hidden>·</span>
+            </>
+          ) : (
+            <Clock3 className="size-3.5 shrink-0" aria-hidden />
+          )}
           <span className="truncate">{availabilityLabel(deal)}</span>
         </div>
       </div>

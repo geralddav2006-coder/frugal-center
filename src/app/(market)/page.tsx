@@ -14,6 +14,7 @@ import { SmartImage } from "@/components/smart-image";
 import { DealCard } from "@/components/deals/deal-card";
 import { DealRail } from "@/components/deals/deal-rail";
 import { FollowRail } from "@/components/home/follow-rail";
+import { Snowfall } from "@/components/holiday/holiday";
 import { listFollowSuggestions } from "@/server/services/engagement";
 import { CategoryBar } from "@/components/deals/category-bar";
 import { ViewToggle } from "@/components/deals/view-toggle";
@@ -54,8 +55,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <Suspense>
         <FlashToast param="welcome" message="Welcome to Frugal Center! Start exploring deals near you." />
       </Suspense>
-      <section className="bg-paper">
-        <div className="mx-auto max-w-7xl px-5 pt-6 pb-5 sm:px-6 sm:pt-14 sm:pb-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center lg:gap-12 lg:px-8">
+      <section className="relative bg-paper">
+        <Snowfall />
+        <div className="relative mx-auto max-w-7xl px-5 pt-6 pb-5 sm:px-6 sm:pt-14 sm:pb-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center lg:gap-12 lg:px-8">
           <div className="min-w-0">
           <Link
             href="/explore"

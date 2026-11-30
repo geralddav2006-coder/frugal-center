@@ -24,24 +24,16 @@ function tone(ms: number) {
   return "calm" as const;
 }
 
-/** Ticking pill for deal cards. Renders nothing once the time has passed. */
-export function CountdownPill({ to, serverNow, label, className }: { to: string; serverNow?: number; label?: string; className?: string }) {
+/** Ticking line for a deal card's details: "Ends in 04:12:33", red under 3 hours. */
+export function CountdownInline({ to, serverNow, label = "Ends in", className }: { to: string; serverNow?: number; label?: string; className?: string }) {
   const now = useSecondNow(serverNow ?? null);
   const ms = new Date(to).getTime() - (now ?? 0);
   if (now != null && ms <= 0) return null;
   const t = now == null ? "calm" : tone(ms);
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-display text-[12px] font-extrabold tabular shadow-sm backdrop-blur-md",
-        t === "urgent" ? "bg-[#ff3b30] text-white" : t === "soon" ? "bg-lime text-ink" : "bg-ink/80 text-lime",
-        className,
-      )}
-      aria-label={now == null ? undefined : `${label ?? "Ends in"} ${clockText(ms)}`}
-    >
-      {t === "urgent" ? <span className="size-1.5 animate-pulse rounded-full bg-white" aria-hidden /> : <Timer className="size-3.5" aria-hidden />}
-      {label ? <span className="font-sans font-bold">{label}</span> : null}
-      <span aria-hidden={now != null}>{now == null ? "--:--:--" : clockText(ms)}</span>
+    <span className={cn("inline-flex shrink-0 items-center gap-1 font-bold", t === "urgent" ? "text-[#e0241b]" : t === "soon" ? "text-lime-ink" : "text-ink", className)}>
+      {t === "urgent" ? <span className="size-1.5 animate-pulse rounded-full bg-[#e0241b]" aria-hidden /> : <Timer className="size-3.5" aria-hidden />}
+      {label} <span className="font-display tabular">{now == null ? "--:--:--" : clockText(ms)}</span>
     </span>
   );
 }

@@ -7,12 +7,14 @@ import { isDemo } from "@/server/env";
 import { getViewer } from "@/server/auth";
 import { getViewerLocation, inDemoTown } from "@/server/location";
 import { PendingFollow } from "@/components/pending-follow";
+import { HolidayRibbon } from "@/components/holiday/holiday";
 
 export default async function MarketLayout({ children }: { children: React.ReactNode }) {
   const viewer = await getViewer();
   const loc = await getViewerLocation(viewer);
   return (
     <>
+      <HolidayRibbon />
       {isDemo ? <DemoBanner /> : null}
       {inDemoTown(loc.lat, loc.lng) ? <DemoTownBanner town={loc.label} /> : null}
       <SiteHeader />

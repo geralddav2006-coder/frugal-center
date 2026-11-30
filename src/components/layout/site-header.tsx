@@ -7,6 +7,7 @@ import { getViewerLocation } from "@/server/location";
 import { listLaunchAreas } from "@/server/services/discovery";
 import { unreadCount } from "@/server/services/notify";
 import { Logo, LogoMark } from "@/components/brand";
+import { HolidayHat } from "@/components/holiday/holiday";
 import { Button } from "@/components/ui/button";
 import { LocationPicker } from "./location-picker";
 import { ProfileMenu } from "./profile-menu";
@@ -24,10 +25,11 @@ export async function SiteHeader() {
   const isAdmin = !!viewer?.isAdmin;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur-xl">
+    <header className="holiday-lights sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="rounded-lg md:hidden" aria-label="Frugal Center home">
+        <Link href="/" className="relative rounded-lg md:hidden" aria-label="Frugal Center home">
           <LogoMark className="size-9" />
+          <HolidayHat />
         </Link>
         <Logo className="hidden md:flex" />
         <LocationPicker label={loc.label} radius={loc.radius} areas={areas} compact={isMember || isAdmin ? "tight" : true} className="md:ml-3" />

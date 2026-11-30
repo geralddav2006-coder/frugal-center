@@ -9,6 +9,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted">Good deals, close to home. Free for customers. No commissions for businesses — ever.</p>
+          <p className="holiday-only mt-3 max-w-xs text-sm font-bold text-[#c8161e]">🎄 Happy holidays from all of us at Frugal Center. Shop small this season!</p>
         </div>
         <div className="grid content-start gap-2 text-sm">
           <p className="font-bold">Customers</p>

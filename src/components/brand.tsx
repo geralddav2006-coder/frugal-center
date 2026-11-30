@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { HolidayHat } from "@/components/holiday/holiday";
 
 /** FC¢ monogram on lime. Mirrors /public/logo-mark.svg — swap both to rebrand. */
 export function LogoMark({ className, title = "Frugal Center" }: { className?: string; title?: string }) {
@@ -14,7 +15,7 @@ export function LogoMark({ className, title = "Frugal Center" }: { className?: s
 export function Logo({ href = "/", className, suffix }: { href?: string; className?: string; suffix?: string }) {
   return (
     <Link href={href} className={cn("flex items-center gap-2.5 rounded-lg", className)} aria-label="Frugal Center home">
-      <LogoMark />
+      <span className="relative shrink-0"><LogoMark /><HolidayHat /></span>
       <span className="font-display text-[16px] font-extrabold whitespace-nowrap">
         Frugal Center{suffix ? <span className="hidden font-semibold text-muted sm:inline"> {suffix}</span> : null}
       </span>
