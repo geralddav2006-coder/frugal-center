@@ -51,7 +51,7 @@ export async function SiteHeader() {
                 <Link href="/notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
                   <Bell className="size-5" />
                   {unread ? (
-                    <span className="absolute top-1 right-1 grid min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[10px] leading-[18px] font-extrabold text-ink ring-2 ring-white">
+                    <span className="absolute top-1 right-1 grid min-w-[18px] place-items-center rounded-full bg-lime px-1 text-[10px] leading-[18px] font-display font-extrabold text-ink ring-2 ring-white">
                       {unread > 9 ? "9+" : unread}
                     </span>
                   ) : null}

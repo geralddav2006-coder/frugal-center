@@ -104,10 +104,10 @@ export function ClaimPanel({
       {!compact ? (
         <div>
           <div className="flex items-baseline gap-2.5">
-            <span className="text-3xl font-extrabold tracking-tight">{priceHeadline}</span>
-            {priceOriginal ? <span className="text-lg text-muted line-through">{priceOriginal}</span> : null}
+            <span className="font-display text-3xl font-extrabold tracking-tight tabular">{priceHeadline}</span>
+            {priceOriginal ? <span className="font-display text-lg text-muted line-through">{priceOriginal}</span> : null}
           </div>
-          {savingsLabel ? <p className="mt-1 inline-block rounded-md bg-lime-soft px-2 py-0.5 text-sm font-bold text-lime-ink">{savingsLabel}</p> : null}
+          {savingsLabel ? <p className="mt-1 inline-block rounded-md bg-lime-soft px-2 py-0.5 font-display text-sm font-bold text-lime-ink">{savingsLabel}</p> : null}
         </div>
       ) : null}
 

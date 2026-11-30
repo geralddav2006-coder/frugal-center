@@ -7,7 +7,6 @@ import { getViewerLocation } from "@/server/location";
 import { listFollowSuggestions, listFollowing } from "@/server/services/engagement";
 import { FollowCard } from "@/components/home/follow-rail";
 import { categoryName } from "@/lib/deals";
-import { pluralize } from "@/lib/utils";
 import { BusinessAvatar } from "@/components/business-avatar";
 import { FollowButton } from "@/components/follow-button";
 import { NotifyToggle } from "./notify-toggle";
@@ -39,7 +38,7 @@ export default async function FollowingPage() {
                   <p className="truncate font-bold">{b.name}</p>
                   <p className="truncate text-sm text-muted">{categoryName(b.category_slug)}{b.neighborhood ? ` · ${b.neighborhood}` : ""}</p>
                   <p className={b.live_deals ? "text-sm font-semibold text-lime-ink" : "text-sm text-muted"}>
-                    {b.live_deals ? `${pluralize(b.live_deals, "live deal")}` : "No live deals right now"}
+                    {b.live_deals ? <><span className="font-display">{b.live_deals}</span> {b.live_deals === 1 ? "live deal" : "live deals"}</> : "No live deals right now"}
                   </p>
                 </div>
               </Link>

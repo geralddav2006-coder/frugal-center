@@ -7,7 +7,7 @@ import { getDb } from "@/server/db";
 import { getViewerLocation } from "@/server/location";
 import { listLiveDeals, type SortKey } from "@/server/services/discovery";
 import { CATEGORIES, DEAL_TYPES, categoryName, priceDisplay, type DealType } from "@/lib/deals";
-import { formatDistance, pluralize, RADIUS_MILES } from "@/lib/utils";
+import { formatDistance, RADIUS_MILES } from "@/lib/utils";
 import { DealCard } from "@/components/deals/deal-card";
 import { CategoryBar } from "@/components/deals/category-bar";
 import { ViewToggle } from "@/components/deals/view-toggle";
@@ -75,7 +75,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           <div>
             <h1 className="text-2xl font-extrabold sm:text-3xl">{heading}</h1>
             <p className="mt-1 text-sm text-muted">
-              {pluralize(deals.length, "deal")} within {radius} mi of {loc.label}
+              <span className="font-display font-bold text-ink">{deals.length}</span> {deals.length === 1 ? "deal" : "deals"} within {radius} mi of {loc.label}
             </p>
           </div>
           <ViewToggle view={view} listHref={qs({ view: undefined })} mapHref={qs({ view: "map" })} />

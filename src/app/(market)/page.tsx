@@ -75,7 +75,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </span>
             <span className="truncate">
               {stats.count
-                ? `${stats.count} ${stats.count === 1 ? "deal" : "deals"} live near ${loc.label}`
+                ? <><span className="font-display font-extrabold">{stats.count}</span> {stats.count === 1 ? "deal" : "deals"} live near {loc.label}</>
                 : `New deals coming to ${loc.label}`}
             </span>
           </Link>
@@ -136,7 +136,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                             {p.original ? <span className="text-muted line-through">{p.original}</span> : null}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-lime px-2.5 py-1 text-[11px] font-extrabold">{p.badge}</span>
+                        <span className="shrink-0 rounded-full bg-lime px-2.5 py-1 font-display text-[11px] font-extrabold">{p.badge}</span>
                       </Link>
                     </li>
                   );

@@ -3,7 +3,7 @@ import { Clock, Eye, Globe, Mail, MapPin, Navigation, Phone, Users } from "lucid
 import type { DealCard as Deal, PublicBusiness } from "@/server/services/discovery";
 import { categoryName } from "@/lib/deals";
 import { DAY_SHORT, formatHHMM, zonedDayAndMinutes } from "@/lib/time";
-import { formatDistance, pluralize } from "@/lib/utils";
+import { formatDistance } from "@/lib/utils";
 import { SmartImage } from "@/components/smart-image";
 import { BusinessAvatar } from "@/components/business-avatar";
 import { FollowButton } from "@/components/follow-button";
@@ -93,7 +93,7 @@ export function BusinessProfile({
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
               <Badge variant="soft" size="sm">{categoryName(b.category_slug)}</Badge>
               <span className="flex items-center gap-1"><MapPin className="size-3.5" aria-hidden /> {b.city}{formatDistance(b.distance_miles) ? ` · ${formatDistance(b.distance_miles)}` : ""}</span>
-              <span className="flex items-center gap-1"><Users className="size-3.5" aria-hidden /> {pluralize(b.follower_count, "follower")}</span>
+              <span className="flex items-center gap-1"><Users className="size-3.5" aria-hidden /> <span><span className="font-display font-bold text-ink">{b.follower_count}</span> {b.follower_count === 1 ? "follower" : "followers"}</span></span>
               {notJoined && !hasHours ? null : <span className={openNow ? "font-semibold text-lime-ink" : ""}>{openNow ? "Open now" : "Closed now"}</span>}
             </div>
           </div>

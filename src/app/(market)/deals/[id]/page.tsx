@@ -118,7 +118,7 @@ export default async function DealPage({ params, searchParams }: Props) {
       <div className="grid gap-10 px-4 pt-6 md:px-0 lg:grid-cols-[minmax(0,1fr)_380px]">
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="lime">{price.badge}</Badge>
+            <Badge variant="lime" className="font-display">{price.badge}</Badge>
             <Badge variant="soft"><TypeIcon aria-hidden /> {meta.label}</Badge>
             <Badge variant="outline">{categoryName(d.category_slug)}</Badge>
           </div>
@@ -168,7 +168,7 @@ export default async function DealPage({ params, searchParams }: Props) {
                 <div className="h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-line" role="progressbar" aria-valuemin={0} aria-valuemax={d.quantity_total} aria-valuenow={left ?? 0} aria-label="Quantity remaining">
                   <div className="h-full rounded-full bg-lime" style={{ width: `${Math.max(4, ((left ?? 0) / d.quantity_total) * 100)}%` }} />
                 </div>
-                <p className="mt-1.5 text-xs font-bold text-lime-ink">{left === 0 ? "All claimed" : `${left} of ${d.quantity_total} left`}</p>
+                <p className="mt-1.5 font-display text-xs font-bold text-lime-ink">{left === 0 ? "All claimed" : `${left} of ${d.quantity_total} left`}</p>
               </div>
             ) : null}
             {countdownTo ? (
@@ -256,9 +256,9 @@ export default async function DealPage({ params, searchParams }: Props) {
           <div className="min-w-0">
             <p className="flex items-baseline gap-1.5">
               <span className="font-display text-xl font-extrabold tabular">{price.headline}</span>
-              {price.original ? <span className="text-sm text-muted line-through">{price.original}</span> : null}
+              {price.original ? <span className="font-display text-sm text-muted line-through">{price.original}</span> : null}
             </p>
-            <p className="truncate text-xs font-semibold text-lime-ink">{savingsLabel}</p>
+            <p className="truncate font-display text-xs font-bold text-lime-ink">{savingsLabel}</p>
           </div>
           <div className="ml-auto w-44 shrink-0">
             {d.type === "appointment" && state.claimable && !d.viewer_active_claim_id ? (

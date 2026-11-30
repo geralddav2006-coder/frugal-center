@@ -26,7 +26,7 @@ export default async function RedeemPage({ searchParams }: { searchParams: Promi
                   <p className="truncate font-semibold">{r.title}</p>
                   <p className="text-muted">{privateName(r.full_name)} · {r.method === "qr" ? "QR" : "Code"} · {relativeAgo(r.redeemed_at)}</p>
                 </div>
-                <span className="shrink-0 font-bold tabular">{formatMoney(r.final_amount_cents, { exact: true })}</span>
+                <span className="shrink-0 font-bold font-display tabular">{formatMoney(r.final_amount_cents, { exact: true })}</span>
               </li>
             ))}
           </ul>

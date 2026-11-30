@@ -66,10 +66,10 @@ export default async function DemoVoucherPage({ params, searchParams }: Props) {
         <div className="p-6">
           <div className="flex items-baseline justify-between gap-3">
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold">{price.headline}</span>
-              {price.original ? <span className="text-muted line-through">{price.original}</span> : null}
+              <span className="font-display text-2xl font-extrabold tabular">{price.headline}</span>
+              {price.original ? <span className="font-display text-muted line-through">{price.original}</span> : null}
             </div>
-            <span className="text-sm font-bold text-lime-ink">{price.badge}</span>
+            <span className="font-display text-sm font-bold text-lime-ink">{price.badge}</span>
           </div>
           {d.type === "appointment" && slot ? (
             <p className="mt-3 flex items-center gap-2 rounded-xl bg-paper p-3 text-[15px] font-semibold">

@@ -44,7 +44,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ["Live deals", stats.live_deals], ["Claims (7d)", stats.claims_7d], ["Redemptions (7d)", stats.redemptions_7d], ["Customer savings", formatMoney(stats.total_savings_cents)],
           ["Open reports", stats.open_reports], ["Emails not sent (no provider)", stats.emails_not_sent],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-2xl border border-line bg-white p-4"><p className="text-xl font-extrabold tabular">{v}</p><p className="text-xs font-semibold text-muted">{k}</p></div>
+          <div key={k} className="rounded-2xl border border-line bg-white p-4"><p className="text-xl font-extrabold font-display tabular">{v}</p><p className="text-xs font-semibold text-muted">{k}</p></div>
         ))}
       </section>
 
@@ -73,8 +73,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <td className="px-4 py-3 text-muted">{b.owner_email}</td>
             <td className="px-4 py-3"><Badge size="sm" variant={b.review_status === "approved" ? "success" : b.review_status === "pending" ? "warning" : "danger"} className="capitalize">{b.review_status}</Badge></td>
             <td className="px-4 py-3"><span className="capitalize">{b.subscription_status ?? "none"}</span>{b.subscription_provider === "demo" || b.subscription_provider === "founding" ? <span className="text-xs text-muted"> ({b.subscription_provider === "founding" ? "free founding" : "demo"})</span> : null}</td>
-            <td className="px-4 py-3 tabular">{b.deals}</td>
-            <td className="px-4 py-3 tabular">{b.open_reports}</td>
+            <td className="px-4 py-3 font-display tabular">{b.deals}</td>
+            <td className="px-4 py-3 font-display tabular">{b.open_reports}</td>
             <td className="px-4 py-3"><BusinessControls id={b.id} review={b.review_status} suspended={!!b.suspended_at} /></td>
           </tr>
         ))}
@@ -98,8 +98,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <td className="px-4 py-3"><Link href={`/deals/${d.id}`} className="font-semibold hover:underline">{d.title}</Link>{d.moderation_note ? <p className="text-xs text-danger">{d.moderation_note}</p> : null}</td>
               <td className="px-4 py-3">{d.business_name}</td>
               <td className="px-4 py-3">{d.moderation_removed_at ? <Badge size="sm" variant="danger">Removed</Badge> : <span className="capitalize">{d.status}</span>}</td>
-              <td className="px-4 py-3 tabular">{d.claimed_count}</td>
-              <td className="px-4 py-3 tabular">{d.open_reports}</td>
+              <td className="px-4 py-3 font-display tabular">{d.claimed_count}</td>
+              <td className="px-4 py-3 font-display tabular">{d.open_reports}</td>
               <td className="px-4 py-3 text-muted">{formatDateTime(d.ends_at)}</td>
               <td className="px-4 py-3 text-right"><DealControls id={d.id} removed={!!d.moderation_removed_at} /></td>
             </tr>

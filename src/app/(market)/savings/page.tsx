@@ -47,7 +47,7 @@ export default async function SavingsPage() {
         ].map((k) => (
           <div key={k.label} className="rounded-[var(--radius-card)] border border-line p-5">
             <p className="text-sm font-semibold text-muted">{k.label}</p>
-            <p className="mt-1 text-2xl font-extrabold tabular">{k.value}</p>
+            <p className="mt-1 text-2xl font-extrabold font-display tabular">{k.value}</p>
           </div>
         ))}
       </section>
@@ -83,8 +83,8 @@ export default async function SavingsPage() {
                     <p className="truncate text-sm text-muted">{it.title} · {formatDateTime(it.redeemed_at)}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="font-extrabold text-lime-ink tabular">+{formatMoney(it.savings_cents, { exact: it.savings_cents % 100 !== 0 })} saved</p>
-                    <p className="text-xs text-muted tabular">paid {formatMoney(it.final_amount_cents, { exact: true })}</p>
+                    <p className="font-extrabold text-lime-ink font-display tabular">+{formatMoney(it.savings_cents, { exact: it.savings_cents % 100 !== 0 })} saved</p>
+                    <p className="text-xs text-muted font-display tabular">paid {formatMoney(it.final_amount_cents, { exact: true })}</p>
                   </div>
                 </li>
               ))}

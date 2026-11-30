@@ -2,7 +2,7 @@ import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import type { FollowSuggestion } from "@/server/services/engagement";
 import { categoryName } from "@/lib/deals";
-import { formatDistance, pluralize } from "@/lib/utils";
+import { formatDistance } from "@/lib/utils";
 import { BusinessAvatar } from "@/components/business-avatar";
 import { FollowButton } from "@/components/follow-button";
 import { SmartImage } from "@/components/smart-image";
@@ -34,7 +34,7 @@ export function FollowCard({ b, signedIn, className }: { b: FollowSuggestion; si
         </Link>
         <p className="truncate text-xs text-muted">{categoryName(b.category_slug)}{distance ? ` · ${distance}` : ""}</p>
         <p className={b.live_deals ? "mt-0.5 text-xs font-bold text-lime-ink" : "mt-0.5 text-xs text-muted"}>
-          {b.live_deals ? `${pluralize(b.live_deals, "live deal")} now` : b.followers ? pluralize(b.followers, "follower") : "New on Frugal Center"}
+          {b.live_deals ? <><span className="font-display">{b.live_deals}</span> {b.live_deals === 1 ? "live deal" : "live deals"} now</> : b.followers ? <><span className="font-display">{b.followers}</span> {b.followers === 1 ? "follower" : "followers"}</> : "New on Frugal Center"}
         </p>
         <FollowButton businessId={b.id} businessName={b.name} initial={false} signedIn={signedIn} size="sm" variant="lime" className="mt-3 w-full" />
       </div>

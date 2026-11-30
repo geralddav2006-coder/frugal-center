@@ -98,7 +98,7 @@ export function LineChart({ labels, series, height = 220, title }: { labels: str
             <p className="font-bold">{labels[hover]}</p>
             {series.map((s) => (
               <p key={s.name} className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap">
-                <span className="size-2 rounded-full" style={{ background: s.color }} aria-hidden /> {s.name}: <strong className="tabular">{s.values[hover]}</strong>
+                <span className="size-2 rounded-full" style={{ background: s.color }} aria-hidden /> {s.name}: <strong className="font-display tabular">{s.values[hover]}</strong>
               </p>
             ))}
           </div>
@@ -114,7 +114,7 @@ export function LineChart({ labels, series, height = 220, title }: { labels: str
               {labels.map((l, i) => (
                 <tr key={l + i} className="border-t border-line">
                   <td className="py-1">{l}</td>
-                  {series.map((s) => <td key={s.name} className="py-1 text-right tabular">{s.values[i]}</td>)}
+                  {series.map((s) => <td key={s.name} className="py-1 text-right font-display tabular">{s.values[i]}</td>)}
                 </tr>
               ))}
             </tbody>

@@ -110,10 +110,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                       <Link href={`/dashboard/deals/${o.id}`} className="font-semibold hover:underline">{o.title}</Link>
                       <div className="mt-0.5 flex items-center gap-2"><DealStateBadge state={o.state} /><span className="text-xs text-muted">{DEAL_TYPE_META[o.type as DealType].short}</span></div>
                     </td>
-                    <td className="px-3 py-3 text-right tabular">{o.claims}</td>
-                    <td className="px-3 py-3 text-right tabular">{o.redemptions}</td>
-                    <td className="px-3 py-3 text-right tabular">{o.claims ? `${Math.round((o.redemptions / o.claims) * 100)}%` : "—"}</td>
-                    <td className="px-5 py-3 text-right font-semibold tabular sm:px-6">{formatMoney(o.revenue_cents, { exact: o.revenue_cents % 100 !== 0 })}</td>
+                    <td className="px-3 py-3 text-right font-display tabular">{o.claims}</td>
+                    <td className="px-3 py-3 text-right font-display tabular">{o.redemptions}</td>
+                    <td className="px-3 py-3 text-right font-display tabular">{o.claims ? `${Math.round((o.redemptions / o.claims) * 100)}%` : "—"}</td>
+                    <td className="px-5 py-3 text-right font-semibold font-display tabular sm:px-6">{formatMoney(o.revenue_cents, { exact: o.revenue_cents % 100 !== 0 })}</td>
                   </tr>
                 ))}
               </tbody>
@@ -126,7 +126,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
       <section id="followers" className="mt-6 scroll-mt-24 rounded-[var(--radius-card)] border border-line bg-white">
         <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 pt-5 pb-3 sm:px-6">
-          <h2 className="text-lg font-extrabold">Followers <span className="text-muted tabular">{followers.length}</span></h2>
+          <h2 className="text-lg font-extrabold">Followers <span className="text-muted font-display tabular">{followers.length}</span></h2>
           <p className="text-sm text-muted">{followers.filter((f) => f.notify).length} get notified when you post a deal</p>
         </div>
         {followers.length ? (

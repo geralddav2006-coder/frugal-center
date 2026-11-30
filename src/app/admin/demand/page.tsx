@@ -107,7 +107,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                 {d.byTown.map((t) => (
                   <tr key={t.location_key} className="border-t border-line">
                     <td className="py-2"><Link href={link({ town: t.location_key })} className="font-semibold hover:underline">{t.town}, {t.state}</Link></td>
-                    <td className="py-2 text-right tabular">{t.signups}</td>
+                    <td className="py-2 text-right font-display tabular">{t.signups}</td>
                     <td className="py-2 text-right text-muted">{formatDateTime(t.last, MARKET_TZ)}</td>
                   </tr>
                 ))}
@@ -122,7 +122,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
               {d.categories.map((c) => (
                 <li key={c.slug}>
                   <Link href={link({ category: c.slug })} className="flex items-center justify-between text-sm font-semibold hover:underline">
-                    <span>{CATEGORY_LABEL[c.slug] ?? c.slug}</span><span className="tabular text-muted">{c.n}</span>
+                    <span>{CATEGORY_LABEL[c.slug] ?? c.slug}</span><span className="font-display tabular text-muted">{c.n}</span>
                   </Link>
                   <div className="mt-1 h-2 rounded-full bg-mist"><div className="h-2 rounded-full bg-lime" style={{ width: `${(c.n / maxCat) * 100}%` }} /></div>
                 </li>
@@ -159,7 +159,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
               <thead><tr className="text-left text-muted"><th className="py-1.5 font-semibold">Source</th><th className="py-1.5 font-semibold">Medium</th><th className="py-1.5 font-semibold">Campaign</th><th className="py-1.5 text-right font-semibold">Signups</th></tr></thead>
               <tbody>
                 {d.attribution.map((a, i) => (
-                  <tr key={i} className="border-t border-line"><td className="py-2 font-semibold">{a.source}</td><td className="py-2 text-muted">{a.medium || "—"}</td><td className="py-2 text-muted">{a.campaign || "—"}</td><td className="py-2 text-right tabular">{a.n}</td></tr>
+                  <tr key={i} className="border-t border-line"><td className="py-2 font-semibold">{a.source}</td><td className="py-2 text-muted">{a.medium || "—"}</td><td className="py-2 text-muted">{a.campaign || "—"}</td><td className="py-2 text-right font-display tabular">{a.n}</td></tr>
                 ))}
               </tbody>
             </table>
@@ -171,7 +171,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
             <thead><tr className="text-left text-muted"><th className="py-1.5 font-semibold">Event</th><th className="py-1.5 text-right font-semibold">Events</th><th className="py-1.5 text-right font-semibold">Visitors</th></tr></thead>
             <tbody>
               {FUNNEL.map(([name, label]) => (
-                <tr key={name} className="border-t border-line"><td className="py-2">{label}</td><td className="py-2 text-right tabular">{funnel[name]?.n ?? 0}</td><td className="py-2 text-right tabular">{funnel[name]?.sessions ?? 0}</td></tr>
+                <tr key={name} className="border-t border-line"><td className="py-2">{label}</td><td className="py-2 text-right font-display tabular">{funnel[name]?.n ?? 0}</td><td className="py-2 text-right font-display tabular">{funnel[name]?.sessions ?? 0}</td></tr>
               ))}
             </tbody>
           </table>
@@ -190,7 +190,7 @@ export default async function DemandPage({ searchParams }: { searchParams: Promi
                     <td className="py-2"><span className="font-semibold">{r.first_name ?? "—"}</span><br /><span className="text-muted">{r.email}</span></td>
                     <td className="py-2">{r.town}, {r.state}</td>
                     <td className="py-2 text-muted">{r.interests.length ? r.interests.map((i) => CATEGORY_LABEL[i] ?? i).join(", ") : "—"}</td>
-                    <td className="py-2 text-right tabular">{r.requests}</td>
+                    <td className="py-2 text-right font-display tabular">{r.requests}</td>
                     <td className="py-2 pl-4 text-muted">{r.source ?? "direct"}</td>
                     <td className="py-2">{r.subscribed ? "Subscribed" : <span className="text-muted">Unsubscribed</span>}</td>
                   </tr>

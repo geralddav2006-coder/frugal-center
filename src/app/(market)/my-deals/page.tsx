@@ -108,7 +108,7 @@ function VoucherRowItem({ v }: { v: VoucherRow }) {
             {v.state === "active" ? (
               v.terms.slot_starts_at ? (<><CalendarClock className="size-3.5" aria-hidden /> {formatDayTime(v.terms.slot_starts_at, v.terms.timezone)}</>) : `Expires in ${timeLeft(v.expires_at)}`
             ) : v.state === "redeemed" ? (
-              <span className="font-semibold text-lime-ink">+{formatMoney(v.savings_cents ?? 0, { exact: (v.savings_cents ?? 0) % 100 !== 0 })} saved · {formatDateTime(v.redeemed_at!)}</span>
+              <span className="font-display font-semibold text-lime-ink">+{formatMoney(v.savings_cents ?? 0, { exact: (v.savings_cents ?? 0) % 100 !== 0 })} saved · {formatDateTime(v.redeemed_at!)}</span>
             ) : (
               <>{p.headline} · {formatDateTime(v.state === "canceled" ? v.canceled_at! : v.expires_at)}</>
             )}

@@ -133,8 +133,8 @@ function LiveNowPanel({ deals, timezone, canCreate }: { deals: MerchantDeal[]; t
                   </p>
                 </div>
                 <div className="shrink-0 text-right text-[13px] leading-tight">
-                  <p><span className="font-extrabold tabular">{d.claims_total}</span> <span className="text-muted">claimed</span></p>
-                  <p><span className="font-extrabold tabular">{d.redemptions_total}</span> <span className="text-muted">redeemed</span></p>
+                  <p><span className="font-extrabold font-display tabular">{d.claims_total}</span> <span className="text-muted">claimed</span></p>
+                  <p><span className="font-extrabold font-display tabular">{d.redemptions_total}</span> <span className="text-muted">redeemed</span></p>
                 </div>
               </Link>
             </li>

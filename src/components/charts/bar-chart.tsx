@@ -59,7 +59,7 @@ export function BarChart({ data, title, height = 180 }: { data: BarDatum[]; titl
             {data.map((d) => (
               <tr key={d.key} className="border-b border-line last:border-0">
                 <th scope="row" className="py-1.5 font-medium">{d.label}</th>
-                <td className="py-1.5 text-right tabular">{d.display}{d.detail ? ` (${d.detail})` : ""}</td>
+                <td className="py-1.5 text-right font-display tabular">{d.display}{d.detail ? ` (${d.detail})` : ""}</td>
               </tr>
             ))}
           </tbody>
