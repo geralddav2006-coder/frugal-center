@@ -101,7 +101,9 @@ export async function setLocationAction(input: { zip?: string; lat?: number; lng
           "You're outside the area Frugal Center serves so far. It's in Dracut, Wakefield and the towns around them. Pick a town from the list to look around.",
         );
       }
-      loc = { lat: input.lat, lng: input.lng, label: "Current location", zip: null, source: "gps" };
+      // A town picked on /launch passes its name; a GPS fix doesn't.
+      const label = typeof input.label === "string" ? input.label.replace(/[^\p{L}\p{N} ,.'-]/gu, "").trim().slice(0, 40) : "";
+      loc = { lat: input.lat, lng: input.lng, label: label || "Current location", zip: null, source: "gps" };
     } else {
       throw new DomainError("invalid", "Choose a location.");
     }

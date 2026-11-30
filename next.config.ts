@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   // Cloudflare quick tunnels load the dev server. Ignored in production builds.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local", "*.trycloudflare.com"],
   serverExternalPackages: ["@electric-sql/pglite", "postgres", "web-push", "bcryptjs"],
-  outputFileTracingIncludes: { "/**": ["./supabase/migrations/**"] },
+  outputFileTracingIncludes: { "/**": ["./supabase/migrations/**", "./src/data/us-zips.tsv"] },
   images: {
     // Set FC_IMAGES_UNOPTIMIZED=1 when the server can't reach the image hosts
     // (e.g. a sandboxed preview); browsers then load photos directly.

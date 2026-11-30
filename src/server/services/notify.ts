@@ -20,15 +20,34 @@ export function unsubscribeUrl(userId: string, businessId?: string, oneClick = f
   return `${env.appUrl}${oneClick ? "/api/unsubscribe" : "/unsubscribe"}?s=${encodeURIComponent(scope)}&sig=${sign(scope)}`;
 }
 
-export function verifyUnsubscribe(scope: string, sig: string) {
+/** Waitlist emails go to people without accounts, so their links name the signup instead. */
+export function waitlistUnsubscribeUrl(signupId: string, oneClick = false) {
+  const scope = `w:${signupId}`;
+  return `${env.appUrl}${oneClick ? "/api/unsubscribe" : "/unsubscribe"}?s=${encodeURIComponent(scope)}&sig=${sign(scope)}`;
+}
+
+export type UnsubscribeTarget =
+  | { kind: "user"; userId: string; businessId: string | null }
+  | { kind: "waitlist"; signupId: string };
+
+export function verifyUnsubscribe(scope: string, sig: string): UnsubscribeTarget | null {
   const expected = Buffer.from(sign(scope));
   const given = Buffer.from(sig);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
+  if (scope.startsWith("w:")) return { kind: "waitlist", signupId: scope.slice(2) };
   const [userId, businessId] = scope.split(".");
-  return { userId: userId!, businessId: businessId ?? null };
+  return { kind: "user", userId: userId!, businessId: businessId ?? null };
 }
 
-export async function applyUnsubscribe(q: Queryable, userId: string, businessId: string | null) {
+export async function applyUnsubscribe(q: Queryable, target: UnsubscribeTarget) {
+  if (target.kind === "waitlist") {
+    await q.query(
+      `update public.waitlist_signups set unsubscribed_at = coalesce(unsubscribed_at, now()), updated_at = now() where id = $1`,
+      [target.signupId],
+    );
+    return;
+  }
+  const { userId, businessId } = target;
   if (businessId) {
     await q.query(`update public.follows set notify = false where user_id = $1 and business_id = $2`, [userId, businessId]);
   } else {
@@ -143,6 +162,15 @@ export async function dispatchNewDeal(db: Db, dealId: string): Promise<DispatchR
     [dealId],
   );
   if (!deal) return null;
+
+  // People on the local waitlist (requested this business, or waiting for deals nearby).
+  // Loaded lazily: the waitlist service imports this module.
+  try {
+    const { dispatchWaitlistForDeal } = await import("./waitlist");
+    await dispatchWaitlistForDeal(db, deal.id);
+  } catch (err) {
+    console.error("[waitlist] dispatch failed", err);
+  }
 
   const price = priceDisplay(deal as unknown as PricingFields);
   const priceLine = price.original ? `${price.headline} instead of ${price.original} · ${price.badge}` : price.badge;

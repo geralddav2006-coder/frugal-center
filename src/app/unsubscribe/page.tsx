@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { MailX } from "lucide-react";
 import { getDb } from "@/server/db";
 import { applyUnsubscribe, verifyUnsubscribe } from "@/server/services/notify";
+import { getWaitlistSignupTown } from "@/server/services/waitlist";
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
 
@@ -14,7 +15,7 @@ async function confirm(form: FormData) {
   const s = String(form.get("s") ?? "");
   const sig = String(form.get("sig") ?? "");
   const target = verifyUnsubscribe(s, sig);
-  if (target) await applyUnsubscribe(await getDb(), target.userId, target.businessId);
+  if (target) await applyUnsubscribe(await getDb(), target);
   redirect(`/unsubscribe?done=1&s=${encodeURIComponent(s)}&sig=${encodeURIComponent(sig)}`);
 }
 
@@ -22,11 +23,19 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
   const { s, sig, done } = await searchParams;
   const target = s && sig ? verifyUnsubscribe(s, sig) : null;
   let businessName: string | null = null;
-  if (target?.businessId) {
+  let waitlistTown: string | null = null;
+  if (target?.kind === "user" && target.businessId) {
     const [b] = await (await getDb()).query<{ name: string }>(`select name from public.businesses where id = $1`, [target.businessId]);
     businessName = b?.name ?? null;
+  } else if (target?.kind === "waitlist") {
+    const s = await getWaitlistSignupTown(await getDb(), target.signupId);
+    waitlistTown = s ? `${s.town}, ${s.state}` : null;
   }
-  const what = businessName ? `new-deal notifications from ${businessName}` : "new-deal emails";
+  const what = businessName
+    ? `new-deal notifications from ${businessName}`
+    : target?.kind === "waitlist"
+      ? `waitlist emails${waitlistTown ? ` for ${waitlistTown}` : ""}`
+      : "new-deal emails";
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-paper px-4 text-center">
       <Logo />
@@ -39,7 +48,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
       ) : done ? (
         <>
           <h1 className="mt-4 text-2xl font-extrabold">You&apos;re unsubscribed</h1>
-          <p className="mt-2 max-w-sm text-muted">You won&apos;t receive {what} anymore. You can change this any time in your profile.</p>
+          <p className="mt-2 max-w-sm text-muted">You won&apos;t receive {what} anymore. {target.kind === "waitlist" ? "You can join again any time." : "You can change this any time in your profile."}</p>
         </>
       ) : (
         <>
@@ -51,7 +60,11 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
           </form>
         </>
       )}
-      <Link href="/profile#notifications" className="mt-6 text-sm font-semibold underline-offset-4 hover:underline">Notification settings</Link>
+      {target?.kind === "waitlist" ? (
+        <Link href="/launch" className="mt-6 text-sm font-semibold underline-offset-4 hover:underline">Back to Frugal Center</Link>
+      ) : (
+        <Link href="/profile#notifications" className="mt-6 text-sm font-semibold underline-offset-4 hover:underline">Notification settings</Link>
+      )}
     </div>
   );
 }

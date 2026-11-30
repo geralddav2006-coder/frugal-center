@@ -94,4 +94,13 @@ describe("row level security", () => {
     const subs = await as<{ business_id: string }>("authenticated", ids.staff!, `select business_id from public.business_subscriptions`);
     expect(subs.map((s) => s.business_id)).toEqual([businessIds["broadway-bakery"]]);
   });
+
+  it("waitlist emails, requests and analytics are never readable through the public API", async () => {
+    await pg.query(`insert into public.waitlist_signups (email, town, state, location_key, notify_consent) values ('private@test.dev', 'Andover', 'MA', 'MA:andover', true)`);
+    for (const table of ["waitlist_signups", "business_leads", "business_requests", "analytics_events"]) {
+      await expect(as("anon", null, `select * from public.${table}`)).rejects.toThrow();
+      await expect(as("authenticated", ids.owner!, `select * from public.${table}`)).rejects.toThrow();
+    }
+    await expect(as("anon", null, `insert into public.analytics_events (name) values ('launch_page_view')`)).rejects.toThrow();
+  });
 });

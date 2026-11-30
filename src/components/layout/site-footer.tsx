@@ -15,6 +15,7 @@ export function SiteFooter() {
           <Link href="/explore" className="text-muted hover:text-ink">Explore deals</Link>
           <Link href="/explore?view=map" className="text-muted hover:text-ink">Map</Link>
           <Link href="/savings" className="text-muted hover:text-ink">Your savings</Link>
+          <Link href="/launch?from=footer" className="text-muted hover:text-ink">Bring Frugal Center to your town</Link>
         </div>
         <div className="grid content-start gap-2 text-sm">
           <p className="font-bold">Businesses</p>

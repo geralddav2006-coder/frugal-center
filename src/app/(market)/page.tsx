@@ -6,6 +6,8 @@ import { getViewer } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { getViewerLocation } from "@/server/location";
 import { getHomeSections, listLaunchAreas, nearbyStats, type DealCard as Deal } from "@/server/services/discovery";
+import { emptyMarketplaceContext } from "@/server/services/waitlist";
+import { MarketplaceEmptyState } from "@/components/launch/marketplace-empty";
 import { scheduleDueDispatch } from "@/server/sweep";
 import { CATEGORIES, priceDisplay } from "@/lib/deals";
 import { formatDistance } from "@/lib/utils";
@@ -47,10 +49,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     return `/explore?${p.toString()}`;
   };
   const nothingNearby = s.nearYou.length === 0;
-  // Launch period: no live deals anywhere yet, so say what's coming instead of "try a wider radius".
-  const launching =
-    nothingNearby && !category &&
-    !(await db.query(`select 1 from public.deals where status = 'published' and ends_at > now() limit 1`)).length;
+  // Empty feed: say honestly whether Frugal Center is launched here (just quiet) or not here yet.
+  const empty = nothingNearby && !category ? await emptyMarketplaceContext(db, loc) : null;
 
   return (
     <>
@@ -149,8 +149,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
       <div className="mx-auto max-w-7xl pt-2">
         {welcomed && !category ? <PicksLine picks={picks} /> : null}
-        {/* Hidden while the welcome card is up, so it doesn't cover the card's buttons on phones. */}
-        {welcomed ? (
+        {/* Hidden while the welcome card is up, or when there's nothing to map, so it doesn't cover buttons on phones. */}
+        {welcomed && !nothingNearby ? (
           <Link
             href={explore({ view: "map" })}
             className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-30 inline-flex h-11 -translate-x-1/2 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-bold text-white shadow-[var(--shadow-lift)] active:scale-95 sm:hidden"
@@ -159,20 +159,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </Link>
         ) : null}
 
-        {launching ? (
+        {empty ? (
           <div className="px-4 pt-8 pb-5 sm:px-6 lg:px-8">
-            <EmptyState
-              icon={<Store />}
-              title={`First deals near ${loc.label} are on the way`}
-              action={
-                <div className="flex flex-wrap justify-center gap-2">
-                  {signedIn ? null : <Button asChild><Link href="/signup">Create a free account</Link></Button>}
-                  <Button asChild variant="outline"><Link href="/for-business">Own a business? Join free</Link></Button>
-                </div>
-              }
-            >
-              Local businesses are signing up right now. Check back soon, and follow your favorite spots to hear the moment they post a deal.
-            </EmptyState>
+            <MarketplaceEmptyState status={empty.status} locationQuery={empty.locationQuery} page="home" />
           </div>
         ) : nothingNearby ? (
           <div className="px-4 pt-8 pb-5 sm:px-6 lg:px-8">
@@ -181,12 +170,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               title={category ? "No deals in this category nearby yet" : "No deals near this location yet"}
               action={
                 <div className="flex flex-wrap justify-center gap-2">
-                  {category ? <Button asChild variant="outline"><Link href="/">Show all categories</Link></Button> : null}
-                  <Button asChild><Link href="/explore?radius=25">Search a wider area</Link></Button>
+                  <Button asChild variant="outline"><Link href="/">Show all categories</Link></Button>
+                  <Button asChild><Link href={`/launch?step=businesses&from=empty_category${loc.zip ? `&loc=${loc.zip}` : ""}`}>Request a business</Link></Button>
                 </div>
               }
             >
-              Frugal Center is live in Dracut and Wakefield, MA, and the towns around them. Try a wider radius or pick a town from the location menu.
+              Nothing in this category near {loc.label} right now. Tell us which local spots you&apos;d love deals from.
             </EmptyState>
           </div>
         ) : (

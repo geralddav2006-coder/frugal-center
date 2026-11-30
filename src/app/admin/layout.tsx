@@ -14,6 +14,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Logo href="/admin" />
           <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold tracking-wide text-lime uppercase">Admin</span>
           <nav className="ml-auto flex items-center gap-1 text-sm font-semibold">
+            <Link href="/admin/demand" className="rounded-full px-3 py-2 hover:bg-mist">Local demand</Link>
             {viewer.memberships.length ? (
               <Link href="/dashboard" className="flex items-center gap-1.5 rounded-full px-3 py-2 hover:bg-mist" aria-label="Business dashboard">
                 <LayoutDashboard className="size-4" aria-hidden /> <span className="hidden sm:inline">Business</span>

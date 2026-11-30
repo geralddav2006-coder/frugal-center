@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   const sig = req.nextUrl.searchParams.get("sig") ?? "";
   const target = verifyUnsubscribe(s, sig);
   if (!target) return NextResponse.json({ ok: false }, { status: 400 });
-  await applyUnsubscribe(await getDb(), target.userId, target.businessId);
+  await applyUnsubscribe(await getDb(), target);
   return NextResponse.json({ ok: true });
 }
 

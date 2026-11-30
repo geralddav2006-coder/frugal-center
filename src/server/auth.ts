@@ -65,7 +65,8 @@ export async function createLocalUser(q: Queryable, email: string, password: str
   return row!.id;
 }
 
-async function clientKey() {
+/** Best-effort visitor key (IP) for rate limits. */
+export async function clientKey() {
   const h = await headers();
   return (h.get("x-forwarded-for")?.split(",")[0] || h.get("x-real-ip") || "local").trim();
 }

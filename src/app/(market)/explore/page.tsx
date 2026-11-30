@@ -15,6 +15,8 @@ import { FilterBar } from "@/components/deals/filter-bar";
 import { DealsMap } from "@/components/deals/deals-map";
 import { SearchBox } from "@/components/layout/search-box";
 import { EmptyState } from "@/components/empty-state";
+import { MarketplaceEmptyState } from "@/components/launch/marketplace-empty";
+import { emptyMarketplaceContext } from "@/server/services/waitlist";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Explore deals" };
@@ -38,6 +40,10 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
     { q: sp.q, category, sort, type, radiusMiles: radius, maxPriceCents: maxPrice, lastMinute: sp.lastMinute === "1", limit: 120 },
     viewer?.id ?? null,
   );
+
+  // Nothing at all nearby (no search or filters): the same honest empty state as the home page.
+  const filtered = !!(sp.q || category || type || maxPrice || sp.lastMinute === "1");
+  const empty = deals.length === 0 && !filtered ? await emptyMarketplaceContext(await getDb(), loc) : null;
 
   const keep: SP = { q: sp.q, sort: sp.sort, type: sp.type, radius: sp.radius, maxPrice: sp.maxPrice, category: sp.category, lastMinute: sp.lastMinute };
   const qs = (extra: SP) => {
@@ -79,7 +85,9 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           </Suspense>
         </div>
 
-        {deals.length === 0 ? (
+        {empty ? (
+          <div className="mt-8"><MarketplaceEmptyState status={empty.status} locationQuery={empty.locationQuery} page="explore" /></div>
+        ) : deals.length === 0 ? (
           <EmptyState
             className="mt-8"
             icon={<SearchX />}
@@ -88,6 +96,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
               <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild variant="outline"><Link href="/explore">Clear filters</Link></Button>
                 {radius < 25 ? <Button asChild><Link href={qs({ radius: "25" })}>Search within 25 mi</Link></Button> : null}
+                <Button asChild variant="outline"><Link href={`/launch?step=businesses&from=empty_search${loc.zip ? `&loc=${loc.zip}` : ""}`}>Request a business</Link></Button>
               </div>
             }
           >

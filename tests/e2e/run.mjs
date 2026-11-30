@@ -286,6 +286,7 @@ async function main() {
     await p.selectOption("#b-cat", "food-drink");
     await p.getByRole("button", { name: /Continue/ }).click();
     await p.fill("#b-addr", "200 Test Ave");
+    await p.fill("#b-city", "Dracut"); // the form no longer assumes a town
     await p.fill("#b-zip", "01826");
     await p.getByRole("button", { name: /Continue/ }).click();
     await p.getByRole("button", { name: /Continue/ }).click();
