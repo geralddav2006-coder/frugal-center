@@ -4,6 +4,8 @@
 //   FC_URL=https://www.frugal.center FC_PREVIEW_EMAIL=... FC_PREVIEW_PASSWORD=... \
 //     node scripts/pitch/preview.mjs businesses.json [links.json]
 // Entries use the same shape as mockup.mjs (name, category, address, city?, zip, description, photo?, logo?, deal).
+// `pin: [dx, dy]` taps the map that many pixels from its center to place the business.
+// Add `sample: true` for a made-up business (demo content): listed publicly with a "Sample" label, never claimable.
 // Each entry's link is written to links.json. A business already built (same name) is skipped.
 import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path"; import { execFileSync } from "node:child_process";
 const require = createRequire(import.meta.url); const { chromium } = require("playwright");
@@ -53,7 +55,8 @@ if (/\/login/.test(o.url())) {
 for (const biz of list) {
   console.log("→", biz.name);
   if (links[biz.name]) { console.log("  already built:", links[biz.name]); continue; }
-  await o.goto(`${B}/for-business/start?preview=1`); await o.waitForLoadState("networkidle");
+  // `sample: true` makes a made-up demo business, shown publicly with a "Sample" label.
+  await o.goto(`${B}/for-business/start?${biz.sample ? "sample" : "preview"}=1`); await o.waitForLoadState("networkidle");
   await o.fill("#b-name", biz.name);
   await o.selectOption("#b-cat", biz.category);
   if (biz.description) await o.fill("#b-desc", biz.description);
@@ -62,6 +65,14 @@ for (const biz of list) {
   await o.fill("#b-city", biz.city || "Wakefield");
   await o.fill("#b-state", biz.state || "MA");
   await o.fill("#b-zip", biz.zip || "01880");
+  if (biz.pin) {
+    // Spread businesses around town on the map: tap the map this many pixels from its center.
+    const map = o.getByRole("application", { name: /set your business location/ });
+    await map.waitFor({ timeout: 30000 }); await o.waitForTimeout(800);
+    const box = await map.boundingBox();
+    await o.mouse.click(box.x + box.width / 2 + biz.pin[0], box.y + box.height / 2 + biz.pin[1]);
+    await o.waitForTimeout(400);
+  }
   await o.getByRole("button", { name: /Continue/ }).click();
   if (biz.phone && (await o.locator("#b-phone").count())) await o.fill("#b-phone", biz.phone);
   await o.getByRole("button", { name: /Continue/ }).click();

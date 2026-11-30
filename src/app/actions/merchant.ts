@@ -55,11 +55,12 @@ function announce(dealId: string) {
 // ---------------------------------------------------------------------------
 // Business
 // ---------------------------------------------------------------------------
-export async function createBusinessAction(input: BusinessInput, opts: { preview?: boolean } = {}) {
-  const preview = opts.preview === true;
+export async function createBusinessAction(input: BusinessInput, opts: { preview?: boolean; sample?: boolean } = {}) {
+  const sample = opts.sample === true;
+  const preview = sample || opts.preview === true;
   const res = await run(async () => {
     const viewer = requireSignedIn(await getViewer());
-    const biz = await createBusiness(await getDb(), viewer.id, input, { preview });
+    const biz = await createBusiness(await getDb(), viewer.id, input, { preview, sample });
     await setActiveBusiness(biz.id);
     return biz;
   });

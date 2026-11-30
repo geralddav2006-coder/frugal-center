@@ -49,7 +49,9 @@ async function resolveCoords(q: Queryable, zip: string, lat?: number | null, lng
  * from everyone except its secret /p/<token> link, its deals can't be claimed, and the owner can claim
  * the page (claimPreviewBusiness). One account may build any number of previews.
  */
-export async function createBusiness(db: Db, userId: string, raw: BusinessInput, opts: { preview?: boolean } = {}) {
+export async function createBusiness(db: Db, userId: string, raw: BusinessInput, opts: { preview?: boolean; sample?: boolean } = {}) {
+  // A sample is a made-up business for demos: always a preview, listed publicly with a "Sample" label.
+  if (opts.sample) opts = { ...opts, preview: true };
   const parsed = businessSchema.safeParse(raw);
   if (!parsed.success) throw new DomainError("invalid", firstIssue(parsed.error));
   const b = parsed.data;
@@ -69,15 +71,15 @@ export async function createBusiness(db: Db, userId: string, raw: BusinessInput,
     }
     const [row] = await q.query<{ id: string; slug: string }>(
       `insert into public.businesses (slug, name, category_slug, description, logo_url, cover_url, address_line, city,
-         state, zip, lat, lng, phone, website, contact_email, hours, created_by, preview_token)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) returning id, slug`,
+         state, zip, lat, lng, phone, website, contact_email, hours, created_by, preview_token, is_sample, listed_as_example)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$19) returning id, slug`,
       [slug, b.name, b.category_slug, b.description, b.logo_url ?? null, b.cover_url ?? null, b.address_line, b.city,
         b.state, b.zip, coords.lat, coords.lng, b.phone, b.website, b.contact_email, JSON.stringify(b.hours), userId,
-        previewToken],
+        previewToken, opts.sample === true],
     );
     await q.query(`insert into public.business_members (business_id, user_id, role) values ($1, $2, 'owner')`, [row!.id, userId]);
     await startFoundingPeriod(q, row!.id);
-    await audit(q, userId, opts.preview ? "business.preview_created" : "business.created", "business", row!.id, { name: b.name });
+    await audit(q, userId, opts.sample ? "business.sample_created" : opts.preview ? "business.preview_created" : "business.created", "business", row!.id, { name: b.name });
     return row!;
   });
 }
@@ -106,11 +108,12 @@ export async function claimPreviewBusiness(db: Db, userId: string, token: string
   if (!/^[A-Za-z0-9]{16,40}$/.test(token)) throw new DomainError("not_found", "This preview link isn't valid.");
   const existing = await listMemberships(db, userId);
   return db.tx(async (q) => {
-    const [biz] = await q.query<{ id: string; name: string; slug: string }>(
-      `select id, name, slug from public.businesses where preview_token = $1 and suspended_at is null for update`,
+    const [biz] = await q.query<{ id: string; name: string; slug: string; is_sample: boolean }>(
+      `select id, name, slug, is_sample from public.businesses where preview_token = $1 and suspended_at is null for update`,
       [token],
     );
     if (!biz) throw new DomainError("not_found", "This preview was already claimed or no longer exists.");
+    if (biz.is_sample) throw new DomainError("sample", "This is a made-up sample business, so it can't be claimed.");
     if (existing.some((m) => m.business_id === biz.id)) {
       throw new DomainError("own_preview", "You built this preview. Send the link to the business owner so they can claim it.");
     }

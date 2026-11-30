@@ -39,6 +39,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 function claimState(d: DealDetail): { claimable: boolean; reason: string | null } {
+  if (d.is_sample) return { claimable: false, reason: "Sample only" };
   if (d.is_preview) return { claimable: false, reason: "Example only" };
   if (d.is_live) return { claimable: true, reason: null };
   if (d.status === "draft") return { claimable: false, reason: "Draft — not published" };
@@ -74,7 +75,7 @@ export default async function DealPage({ params, searchParams }: Props) {
     signedIn: !!viewer,
     isMember: d.viewer_is_member,
     // The owner's private preview link: show them what claiming looks like, without a real claim.
-    demoHref: preview && previewToken ? `/p/${previewToken}/demo/${d.id}` : undefined,
+    demoHref: preview && previewToken && !d.is_sample ? `/p/${previewToken}/demo/${d.id}` : undefined,
     priceHeadline: price.headline,
     priceOriginal: price.original,
     savingsLabel,
@@ -86,12 +87,14 @@ export default async function DealPage({ params, searchParams }: Props) {
     <div className="mx-auto max-w-6xl md:px-6 md:pt-6 lg:px-8">
       {preview && !d.viewer_is_member ? (
         <div className="mx-4 mt-4 mb-4 flex flex-col gap-2 rounded-2xl bg-ink p-4 text-white sm:flex-row sm:items-center md:mx-0 md:mt-0">
-          {previewToken ? (
+          {d.is_sample ? (
+            <p className="text-[15px]"><strong className="font-extrabold">Sample deal.</strong> <span className="text-white/75">{d.business_name.replace(/\.$/, "")} is a made-up business that shows how deals look on Frugal Center. This deal isn&apos;t real and can&apos;t be claimed.</span></p>
+          ) : previewToken ? (
             <p className="text-[15px]"><strong className="font-extrabold">Preview made for {d.business_name.replace(/\.$/, "")}.</strong> <span className="text-white/75">Customers can&apos;t claim this deal yet.</span></p>
           ) : (
             <p className="text-[15px]"><strong className="font-extrabold">Example deal.</strong> <span className="text-white/75">{d.business_name.replace(/\.$/, "")} isn&apos;t on Frugal Center yet. This shows what their deals could look like, and it can&apos;t be claimed.</span></p>
           )}
-          {previewToken ? <Link className="font-bold text-lime underline sm:ml-auto" href={`/p/${previewToken}/claim`}>Claim this page</Link> : null}
+          {previewToken && !d.is_sample ? <Link className="font-bold text-lime underline sm:ml-auto" href={`/p/${previewToken}/claim`}>Claim this page</Link> : null}
         </div>
       ) : null}
       {d.viewer_is_member && !d.is_live ? (

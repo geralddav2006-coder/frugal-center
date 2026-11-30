@@ -41,6 +41,8 @@ export interface DealCard {
   is_favorite: boolean;
   /** From a business that hasn't joined yet (a preview, or a public example): shown labeled, never claimable. */
   is_example: boolean;
+  /** A made-up business (a demo listing, e.g. for videos): labeled "Sample", never real. */
+  is_sample: boolean;
 }
 
 export type SortKey = "nearest" | "ending" | "newest" | "discount";
@@ -85,7 +87,7 @@ const CARD_COLUMNS = `
   to_char(d.window_start, 'HH24:MI') as window_start, to_char(d.window_end, 'HH24:MI') as window_end,
   b.id as business_id, b.name as business_name, b.slug as business_slug, b.logo_url as business_logo,
   b.cover_url as business_cover, b.category_slug, b.lat, b.lng, b.timezone,
-  (b.preview_token is not null) as is_example,
+  (b.preview_token is not null) as is_example, b.is_sample,
   s.next_slot_at, s.slots_remaining`;
 
 const SLOTS_LATERAL = `
@@ -306,11 +308,12 @@ export interface PublicBusiness {
   created_at: Date;
   /** Hasn't joined yet: a private preview, or a preview listed publicly as an example. */
   is_example: boolean;
+  is_sample: boolean;
 }
 
 const BUSINESS_COLUMNS = `b.id, b.slug, b.name, b.category_slug, b.description, b.logo_url, b.cover_url, b.address_line,
        b.city, b.state, b.zip, b.lat, b.lng, b.phone, b.website, b.contact_email, b.timezone, b.hours, b.created_at,
-       (b.preview_token is not null) as is_example,
+       (b.preview_token is not null) as is_example, b.is_sample,
        (select count(*)::int from public.follows f where f.business_id = b.id) as follower_count,
        public.distance_miles($2, $3, b.lat, b.lng) as distance_miles,
        exists (select 1 from public.follows f where f.business_id = b.id and f.user_id = $4::uuid) as viewer_follows,

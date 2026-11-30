@@ -127,3 +127,27 @@ describe("private previews", () => {
     await expectCode(claimPreviewBusiness(db, customer, token), "not_found");
   });
 });
+
+describe("sample businesses", () => {
+  it("are public, labeled, never claimable, and can't be taken over", async () => {
+    const maker = await createUser(db, "maker@test.dev", "Sample Maker");
+    const biz = await createBusiness(db, maker, {
+      name: "Made Up Bakehouse", category_slug: "food-drink", address_line: "10 Sample Way", city: "Lynnfield", state: "MA", zip: "01940",
+    }, { sample: true });
+    const deal = await saveDeal(db, maker, biz.id, {
+      type: "surplus", title: "Sample cookie box", images: [], original_price: 12, deal_price: 5, quantity_total: 6,
+      starts_at: local(-1), ends_at: local(5),
+    });
+    await publishDeal(db, maker, deal.id);
+    const page = await getBusinessBySlug(db, biz.slug, { lat: 42.5387, lng: -71.0481 }, customer);
+    expect(page?.business.is_sample).toBe(true);
+    expect(page?.deals[0]?.is_sample).toBe(true);
+    const d = await getDealDetail(db, deal.id, WAKEFIELD, customer);
+    expect(d?.is_live).toBe(false);
+    await expectCode(claimDeal(db, customer, deal.id, null), "not_found");
+    const [m] = (await listMemberships(db, maker)).filter((x) => x.business_id === biz.id);
+    const someone = await createUser(db, "someone@test.dev", "Someone");
+    await expectCode(claimPreviewBusiness(db, someone, m!.preview_token!), "sample");
+    expect((await nearbyStats(db, { lat: 42.5387, lng: -71.0481 }, 3)).count).toBe(0);
+  });
+});

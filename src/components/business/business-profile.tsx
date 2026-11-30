@@ -51,7 +51,7 @@ export function BusinessProfile({
 
   return (
     <div>
-      {preview ? (
+      {preview && !b.is_sample ? (
         <div className="mx-auto max-w-6xl px-4 pt-4 pb-4 sm:px-6 lg:px-8 lg:pb-0">
           <div className="flex flex-col gap-3 rounded-2xl bg-ink p-4 text-white sm:flex-row sm:items-center">
             <Eye className="hidden size-5 shrink-0 text-lime sm:block" aria-hidden />
@@ -62,6 +62,13 @@ export function BusinessProfile({
             <Button asChild variant="lime" className="shrink-0 sm:ml-auto">
               <Link href={`/p/${previewToken}/claim`}>Claim this page</Link>
             </Button>
+          </div>
+        </div>
+      ) : b.is_sample ? (
+        <div className="mx-auto max-w-6xl px-4 pt-4 pb-4 sm:px-6 lg:px-8 lg:pb-0">
+          <div className="rounded-2xl border border-line bg-paper p-4 text-[15px] leading-snug">
+            <strong className="font-extrabold">Sample listing.</strong>{" "}
+            <span className="text-muted">This is a made-up business that shows how deals look on Frugal Center. Its deals aren&apos;t real and can&apos;t be claimed.</span>
           </div>
         </div>
       ) : example ? (

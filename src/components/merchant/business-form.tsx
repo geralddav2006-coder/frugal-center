@@ -26,12 +26,15 @@ export function BusinessForm({
   initial,
   areas,
   preview = false,
+  sample = false,
 }: {
   mode: "onboarding" | "edit";
   initial: BusinessFormValue;
   areas: { zip: string; lat: number; lng: number; neighborhood: string }[];
   /** Build a private preview page for a business that hasn't joined yet. */
   preview?: boolean;
+  /** A made-up business for demos, listed publicly with a "Sample" label. */
+  sample?: boolean;
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
@@ -54,7 +57,7 @@ export function BusinessForm({
     start(async () => {
       setError(null);
       const payload = { ...v, lat: pin?.lat ?? null, lng: pin?.lng ?? null } as unknown as Parameters<typeof createBusinessAction>[0];
-      const res = onboarding ? await createBusinessAction(payload, { preview }) : await updateBusinessAction(payload);
+      const res = onboarding ? await createBusinessAction(payload, { preview, sample }) : await updateBusinessAction(payload);
       if (res && !res.ok) {
         setError(res.error);
         toast.error(res.error);
