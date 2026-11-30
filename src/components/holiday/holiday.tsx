@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Gift, Snowflake } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,8 +23,6 @@ export function HolidayRibbon({ href = "/explore" }: { href?: string }) {
   return (
     <div className="holiday-only holiday-ribbon relative overflow-hidden text-white">
       <Link href={href} className="relative mx-auto flex max-w-7xl items-center justify-center gap-2 px-3 py-2 text-center text-[12.5px] font-semibold sm:text-[13px]">
-        <Gift className="size-4 shrink-0 text-lime" aria-hidden />
-        <Snowflake className="size-4 shrink-0 text-white/85" aria-hidden />
         <span><span className="font-extrabold">Merry Christmas!</span> Save big this Christmas season!</span>
       </Link>
     </div>
@@ -46,7 +43,7 @@ export function Snowfall({ className }: { className?: string }) {
       {FLAKES.map(([left, delay, duration, size], i) => (
         <span
           key={i}
-          style={{ left: `${left}%`, animationDelay: `-${delay}s`, animationDuration: `${duration}s`, width: size * 2, height: size * 2 }}
+          style={{ left: `${left}%`, animationDelay: `-${delay}s`, animationDuration: `${duration}s`, width: size * 4 + 4, height: size * 4 + 4 }}
         />
       ))}
     </div>
