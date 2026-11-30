@@ -215,7 +215,7 @@ export function DealEditor({
               <MoneyInput id="d-off" value={v.amount_off} disabled={locked} onChange={(x) => set("amount_off", x)} />
             </Field>
           )}
-          {preview.badge ? <p className="text-sm font-semibold text-lime-ink">Customers see: {preview.badge}</p> : null}
+          {preview.badge ? <p className="text-sm font-semibold text-lime-ink">Customers see: <span className="font-display">{preview.badge}</span></p> : null}
         </Card>
 
         {v.type === "surplus" ? (

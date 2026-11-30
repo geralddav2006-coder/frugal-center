@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/empty-state";
 import { FlashToast } from "@/components/welcome-toast";
 import { Button } from "@/components/ui/button";
 import { requestTime } from "@/lib/request-time";
+import { MoneyText } from "@/components/money-text";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -119,10 +120,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-semibold text-muted">{d.business_name}{formatDistance(d.distance_miles) ? ` · ${formatDistance(d.distance_miles)}` : ""}</p>
-                          <p className="truncate font-bold">{d.title}</p>
+                          <p className="truncate font-bold"><MoneyText text={d.title} /></p>
                           <p className="text-sm">
-                            <span className="font-extrabold">{p.headline}</span>{" "}
-                            {p.original ? <span className="text-muted line-through">{p.original}</span> : null}
+                            <span className="font-display font-extrabold">{p.headline}</span>{" "}
+                            {p.original ? <span className="font-display text-muted line-through">{p.original}</span> : null}
                           </p>
                         </div>
                         <span className="shrink-0 rounded-full bg-lime px-2.5 py-1 font-display text-[11px] font-extrabold">{p.badge}</span>

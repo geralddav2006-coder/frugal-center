@@ -10,6 +10,7 @@ import { SmartImage } from "@/components/smart-image";
 import { DealStateBadge } from "@/components/merchant/deal-state-badge";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata = { title: "My Deals" };
 
@@ -70,8 +71,8 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
                   <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-mist sm:size-20"><SmartImage src={d.images[0]} alt="" sizes="80px" /></div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><DealStateBadge state={d.state} /><span className="text-xs font-semibold text-muted">{DEAL_TYPE_META[d.type as DealType].short}</span></div>
-                    <p className="mt-1 truncate font-bold">{d.title}</p>
-                    <p className="truncate text-sm text-muted">{p.headline}{p.original ? ` (reg. ${p.original})` : ""} · ends {formatDateTime(d.ends_at, membership.timezone)}</p>
+                    <p className="mt-1 truncate font-bold"><MoneyText text={d.title} /></p>
+                    <p className="truncate text-sm text-muted"><span className="font-display">{p.headline}</span>{p.original ? <> (reg. <span className="font-display">{p.original}</span>)</> : ""} · ends {formatDateTime(d.ends_at, membership.timezone)}</p>
                   </div>
                   <div className="hidden shrink-0 gap-6 text-center sm:flex">
                     <div><p className="font-display text-lg font-extrabold tabular">{d.claims_total}</p><p className="text-xs text-muted">Claims</p></div>
@@ -127,7 +128,7 @@ function LiveNowPanel({ deals, timezone, canCreate }: { deals: MerchantDeal[]; t
               <Link href={`/dashboard/deals/${d.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-paper">
                 <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-mist"><SmartImage src={d.images[0]} alt="" sizes="48px" /></div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{d.title}</p>
+                  <p className="truncate font-bold"><MoneyText text={d.title} /></p>
                   <p className="truncate text-[13px] text-muted">
                     {left != null ? `${left} left · ` : ""}ends in {timeLeft(d.ends_at)} · {formatDateTime(d.ends_at, timezone)}
                   </p>

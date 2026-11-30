@@ -19,18 +19,14 @@ export function HolidayHat({ className }: { className?: string }) {
   );
 }
 
-/** Slim red ribbon across the top of customer-facing pages. */
-export function HolidayRibbon({ href = "/explore", business = false }: { href?: string; business?: boolean }) {
+/** Slim red ribbon across the top of the site. */
+export function HolidayRibbon({ href = "/explore" }: { href?: string }) {
   return (
     <div className="holiday-only holiday-ribbon relative overflow-hidden text-white">
-      <Link href={href} className="relative mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-[13px] font-semibold">
+      <Link href={href} className="relative mx-auto flex max-w-7xl items-center justify-center gap-2 px-3 py-2 text-center text-[12.5px] font-semibold sm:text-[13px]">
         <Gift className="size-4 shrink-0 text-lime" aria-hidden />
-        {business ? (
-          <span><span className="hidden sm:inline">Holiday rush? </span><span className="font-extrabold">Post a Christmas deal</span><span className="hidden sm:inline"> and bring shoppers in</span>.</span>
-        ) : (
-          <span><span className="font-extrabold">Merry & frugal!</span> Holiday deals<span className="hidden sm:inline"> from local shops</span> near you.</span>
-        )}
-        <Snowflake className="hidden size-4 shrink-0 text-white/80 sm:block" aria-hidden />
+        <Snowflake className="size-4 shrink-0 text-white/85" aria-hidden />
+        <span><span className="font-extrabold">Merry Christmas!</span> Save big this Christmas season!</span>
       </Link>
     </div>
   );

@@ -11,6 +11,7 @@ import { BarChart } from "@/components/charts/bar-chart";
 import { ShareSavings } from "@/components/share-savings";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata: Metadata = { title: "Your savings" };
 
@@ -80,7 +81,7 @@ export default async function SavingsPage() {
                 <li key={it.id} className="flex items-center justify-between gap-4 py-3.5">
                   <div className="min-w-0">
                     <Link href={`/business/${it.business_slug}`} className="block truncate font-bold hover:underline">{it.business_name}</Link>
-                    <p className="truncate text-sm text-muted">{it.title} · {formatDateTime(it.redeemed_at)}</p>
+                    <p className="truncate text-sm text-muted"><MoneyText text={it.title} /> · {formatDateTime(it.redeemed_at)}</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="font-extrabold text-lime-ink font-display tabular">+{formatMoney(it.savings_cents, { exact: it.savings_cents % 100 !== 0 })} saved</p>

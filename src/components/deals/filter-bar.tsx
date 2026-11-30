@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
 import { cn, RADIUS_MILES } from "@/lib/utils";
+import { MoneyText } from "@/components/money-text";
 
 const SORTS = [
   { v: "nearest", label: "Nearest" },
@@ -58,7 +59,7 @@ export function FilterBar({ defaultRadius }: { defaultRadius: number }) {
       <span className="mx-1 h-6 w-px shrink-0 bg-line" aria-hidden />
       {PRICES.map((p) => (
         <button key={p.v} type="button" className={chip(params.get("maxPrice") === p.v)} aria-pressed={params.get("maxPrice") === p.v} onClick={() => set("maxPrice", p.v)}>
-          {p.label}
+          <MoneyText text={p.label} />
         </button>
       ))}
       <span className="mx-1 h-6 w-px shrink-0 bg-line" aria-hidden />

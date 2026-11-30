@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/time";
 import { LineChart } from "@/components/charts/line-chart";
 import { DealStateBadge } from "@/components/merchant/deal-state-badge";
 import { EmptyState } from "@/components/empty-state";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata = { title: "Analytics" };
 
@@ -107,7 +108,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
                 {byOffer.map((o) => (
                   <tr key={o.id} className="border-b border-line last:border-0">
                     <td className="px-5 py-3 sm:px-6">
-                      <Link href={`/dashboard/deals/${o.id}`} className="font-semibold hover:underline">{o.title}</Link>
+                      <Link href={`/dashboard/deals/${o.id}`} className="font-semibold hover:underline"><MoneyText text={o.title} /></Link>
                       <div className="mt-0.5 flex items-center gap-2"><DealStateBadge state={o.state} /><span className="text-xs text-muted">{DEAL_TYPE_META[o.type as DealType].short}</span></div>
                     </td>
                     <td className="px-3 py-3 text-right font-display tabular">{o.claims}</td>

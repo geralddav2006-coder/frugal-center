@@ -8,6 +8,7 @@ import { relativeAgo } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/empty-state";
 import { MarkAllRead } from "./mark-read";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -30,8 +31,8 @@ export default async function NotificationsPage() {
                   {n.type === "voucher_redeemed" ? <PiggyBank className="size-5" aria-hidden /> : n.type === "new_deal" ? <Sparkles className="size-5" aria-hidden /> : <Bell className="size-5" aria-hidden />}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold">{n.title}</p>
-                  {n.body ? <p className="text-[15px] text-ink/80">{n.body}</p> : null}
+                  <p className="font-bold"><MoneyText text={n.title} /></p>
+                  {n.body ? <p className="text-[15px] text-ink/80"><MoneyText text={n.body} /></p> : null}
                   <p className="mt-1 text-xs text-muted">{relativeAgo(n.created_at)}</p>
                 </div>
                 {!n.read_at ? <span className="mt-2 size-2.5 shrink-0 rounded-full bg-ink" aria-label="Unread" /> : null}

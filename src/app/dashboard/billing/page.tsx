@@ -30,7 +30,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       {founding ? (
         <div className="mt-4 rounded-2xl bg-lime-soft p-4 text-lime-ink">
           <p className="font-extrabold">Founding business: free until {freeUntil}</p>
-          <p className="mt-1 text-sm font-semibold">Post as many deals as you like, no card needed. After {freeUntil} it&apos;s $29/month if you want to keep going.</p>
+          <p className="mt-1 text-sm font-semibold">Post as many deals as you like, no card needed. After {freeUntil} it&apos;s <span className="font-display">$29</span>/month if you want to keep going.</p>
           {/* Always shown: the welcome toast strips ?welcome from the URL right away, which used to hide this button. */}
           <Link href="/dashboard/deals/new" className="mt-3 inline-block rounded-full bg-ink px-4 py-2 text-sm font-bold text-white">Post a deal</Link>
         </div>
@@ -47,7 +47,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <div className="flex flex-wrap items-start justify-between gap-4 p-6">
           <div>
             <p className="font-bold">{PLAN.name}</p>
-            <p className="mt-1 flex items-baseline gap-1"><span className="text-4xl font-extrabold">$29</span><span className="text-muted">/month</span></p>
+            <p className="mt-1 flex items-baseline gap-1"><span className="font-display text-4xl font-extrabold">$29</span><span className="text-muted">/month</span></p>
             <p className="text-sm font-semibold text-lime-ink">No commissions, ever.</p>
           </div>
           <div className="text-right">

@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SignWelcome } from "@/components/business/sign-welcome";
 import { requestTime } from "@/lib/request-time";
+import { MoneyText } from "@/components/money-text";
 
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -106,7 +107,7 @@ export function BusinessProfile({
           <SignWelcome businessId={b.id} businessName={b.name} slug={b.slug} signedIn={signedIn} following={b.viewer_follows} autoFollow={autoFollow} />
         ) : null}
 
-        {b.description ? <p className="mt-6 max-w-3xl text-[16px] leading-relaxed text-ink/85">{b.description}</p> : null}
+        {b.description ? <p className="mt-6 max-w-3xl text-[16px] leading-relaxed text-ink/85"><MoneyText text={b.description} /></p> : null}
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section aria-label="Active deals">

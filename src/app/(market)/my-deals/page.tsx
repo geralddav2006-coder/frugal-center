@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { requestTime } from "@/lib/request-time";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata: Metadata = { title: "My Deals" };
 
@@ -103,14 +104,14 @@ function VoucherRowItem({ v }: { v: VoucherRow }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">{badge}<span className="truncate text-xs font-semibold text-muted">{v.business_name}</span></div>
-          <p className="mt-1 truncate font-bold">{v.terms.title}</p>
+          <p className="mt-1 truncate font-bold"><MoneyText text={v.terms.title} /></p>
           <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted">
             {v.state === "active" ? (
               v.terms.slot_starts_at ? (<><CalendarClock className="size-3.5" aria-hidden /> {formatDayTime(v.terms.slot_starts_at, v.terms.timezone)}</>) : `Expires in ${timeLeft(v.expires_at)}`
             ) : v.state === "redeemed" ? (
               <span className="font-display font-semibold text-lime-ink">+{formatMoney(v.savings_cents ?? 0, { exact: (v.savings_cents ?? 0) % 100 !== 0 })} saved · {formatDateTime(v.redeemed_at!)}</span>
             ) : (
-              <>{p.headline} · {formatDateTime(v.state === "canceled" ? v.canceled_at! : v.expires_at)}</>
+              <><span className="font-display">{p.headline}</span> · {formatDateTime(v.state === "canceled" ? v.canceled_at! : v.expires_at)}</>
             )}
           </p>
         </div>

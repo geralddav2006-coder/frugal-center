@@ -11,6 +11,7 @@ import { DealActions } from "@/components/merchant/deal-actions";
 import { DealStateBadge } from "@/components/merchant/deal-state-badge";
 import { FlashToast } from "@/components/welcome-toast";
 import { Suspense } from "react";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata = { title: "Deal" };
 
@@ -62,7 +63,7 @@ export default async function EditDealPage({ params }: { params: Promise<{ id: s
       ) : (
         <div className="rounded-[var(--radius-card)] border border-line bg-white p-6">
           <h1 className="text-2xl font-extrabold">{deal.title}</h1>
-          {deal.description ? <p className="mt-2 text-muted">{deal.description}</p> : null}
+          {deal.description ? <p className="mt-2 text-muted"><MoneyText text={deal.description} /></p> : null}
           <p className="mt-4 text-sm text-muted">{deal.state === "ended" ? "This deal has ended. Duplicate it to run it again." : "You can view this deal but not edit it."}</p>
         </div>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { MoneyText } from "@/components/money-text";
 
 /**
  * Questions on the business page. Not a native <details>: iPhone Safari can leave a closed answer
@@ -27,7 +28,7 @@ export function Faq({ items }: { items: [string, string][] }) {
                 <span className={`text-2xl text-muted transition-transform ${isOpen ? "rotate-45" : ""}`} aria-hidden>+</span>
               </button>
             </h3>
-            {isOpen ? <p id={`${base}-${i}`} className="mt-2 text-[15px] text-muted">{a}</p> : null}
+            {isOpen ? <p id={`${base}-${i}`} className="mt-2 text-[15px] text-muted"><MoneyText text={a} /></p> : null}
           </div>
         );
       })}

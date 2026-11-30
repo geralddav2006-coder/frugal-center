@@ -46,7 +46,7 @@ export default async function ForBusinessPage() {
 
   return (
     <div className="bg-white pb-24 sm:pb-0">
-      <HolidayRibbon business href="/for-business/start" />
+      <HolidayRibbon href="/for-business/start" />
       <header className="holiday-lights sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           <Logo suffix="for Business" />
@@ -63,7 +63,7 @@ export default async function ForBusinessPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-8 pb-10 text-center sm:px-6 sm:pt-16 sm:pb-16 sm:text-left lg:grid-cols-[1.15fr_1fr] lg:px-8">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1.5 text-xs font-extrabold">
-              <Sparkles className="size-3.5" aria-hidden /> {free ? `First ${freeLabel} free · zero commissions` : "$29/month · zero commissions"}
+              <Sparkles className="size-3.5" aria-hidden /> {free ? `First ${freeLabel} free · zero commissions` : <><span className="font-display">$29</span>/month · zero commissions</>}
             </p>
             <h1 className="mx-auto mt-4 max-w-[17ch] text-[31px] leading-[1.06] font-extrabold tracking-[-0.02em] min-[400px]:text-[34px] sm:mx-0 sm:mt-5 sm:max-w-none sm:text-6xl sm:leading-[1.02]">
               Turn empty time slots and unsold inventory into <span className="text-lime-ink">revenue.</span>
@@ -86,7 +86,7 @@ export default async function ForBusinessPage() {
               <div className="mt-3 rounded-2xl bg-ink p-4 text-white sm:p-5">
                 <p className="text-xs text-white/60">Voucher verified</p>
                 <p className="mt-1 text-lg font-extrabold">Surprise Pastry Box</p>
-                <p className="text-sm text-white/70">$9 instead of $20 · 55% OFF</p>
+                <p className="text-sm text-white/70"><span className="font-display">$9</span> instead of <span className="font-display">$20</span> · <span className="font-display">55% OFF</span></p>
                 <div className="mt-4 flex items-center gap-2 rounded-xl bg-lime px-3 py-2.5 text-sm font-extrabold text-ink"><Check className="size-4" /> Redemption Successful</div>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -168,7 +168,7 @@ export default async function ForBusinessPage() {
               {free ? (
                 <>
                   <p className="mt-2 font-display text-5xl font-extrabold tracking-tight">Free</p>
-                  <p className="mt-1 font-semibold text-muted">for your first {freeLabel}, then $29/month</p>
+                  <p className="mt-1 font-semibold text-muted">for your first {freeLabel}, then <span className="font-display">$29</span>/month</p>
                 </>
               ) : (
                 <p className="mt-2 flex items-baseline justify-center gap-1 sm:justify-start">
@@ -186,7 +186,7 @@ export default async function ForBusinessPage() {
               ))}
             </ul>
             <Button asChild size="lg" className="mt-7 w-full"><Link href={startHref}>{ctaLabel}</Link></Button>
-            <p className="mt-3 text-center text-xs text-muted">{free ? `No card needed to start. After ${freeLabel}, $29/month billed through Stripe. Cancel anytime.` : "Billed monthly through Stripe. Cancel anytime from your dashboard."}</p>
+            <p className="mt-3 text-center text-xs text-muted">{free ? <>No card needed to start. After {freeLabel}, <span className="font-display">$29</span>/month billed through Stripe. Cancel anytime.</> : "Billed monthly through Stripe. Cancel anytime from your dashboard."}</p>
           </div>
         </div>
       </section>

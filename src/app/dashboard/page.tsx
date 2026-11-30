@@ -7,6 +7,7 @@ import { relativeAgo } from "@/lib/time";
 import { formatMoney, privateName } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata = { title: "Overview" };
 
@@ -71,8 +72,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 </span>
                 <p className="min-w-0 flex-1 text-[15px]">
                   <strong>{privateName(a.who)}</strong>{" "}
-                  {a.kind === "redemption" ? <>redeemed <strong>{a.title}</strong>{a.amount != null ? ` · paid ${formatMoney(a.amount, { exact: true })}` : ""}</>
-                    : a.kind === "claim" ? <>claimed <strong>{a.title}</strong></> : "started following you"}
+                  {a.kind === "redemption" ? <>redeemed <strong><MoneyText text={a.title} /></strong>{a.amount != null ? <> · paid <span className="font-display">{formatMoney(a.amount, { exact: true })}</span></> : ""}</>
+                    : a.kind === "claim" ? <>claimed <strong><MoneyText text={a.title} /></strong></> : "started following you"}
                 </p>
                 <span className="shrink-0 text-xs text-muted">{relativeAgo(a.at)}</span>
               </li>

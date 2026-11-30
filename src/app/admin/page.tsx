@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/time";
 import { cn, formatMoney, privateName } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { BusinessControls, DealControls, ReportControls, ResetDemo } from "./controls";
+import { MoneyText } from "@/components/money-text";
 
 const TABS = [
   { key: "businesses", label: "Businesses" },
@@ -95,7 +96,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <Table head={["Listing", "Business", "Status", "Claims", "Reports", "Ends", ""]}>
           {rows.map((d) => (
             <tr key={d.id}>
-              <td className="px-4 py-3"><Link href={`/deals/${d.id}`} className="font-semibold hover:underline">{d.title}</Link>{d.moderation_note ? <p className="text-xs text-danger">{d.moderation_note}</p> : null}</td>
+              <td className="px-4 py-3"><Link href={`/deals/${d.id}`} className="font-semibold hover:underline"><MoneyText text={d.title} /></Link>{d.moderation_note ? <p className="text-xs text-danger">{d.moderation_note}</p> : null}</td>
               <td className="px-4 py-3">{d.business_name}</td>
               <td className="px-4 py-3">{d.moderation_removed_at ? <Badge size="sm" variant="danger">Removed</Badge> : <span className="capitalize">{d.status}</span>}</td>
               <td className="px-4 py-3 font-display tabular">{d.claimed_count}</td>
@@ -135,12 +136,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {claims.map((c) => (
           <tr key={c.id}>
             <td className="px-4 py-3 text-muted">{formatDateTime(c.created_at)}</td>
-            <td className="px-4 py-3 font-semibold">{c.title}</td>
+            <td className="px-4 py-3 font-semibold"><MoneyText text={c.title} /></td>
             <td className="px-4 py-3">{c.business_name}</td>
             <td className="px-4 py-3">{privateName(c.customer_name)}</td>
             <td className="px-4 py-3 font-mono">{c.code}</td>
             <td className="px-4 py-3 capitalize">{c.status === "active" && new Date(c.expires_at) < new Date() ? "expired" : c.status}</td>
-            <td className="px-4 py-3">{c.redeemed_at ? `${formatDateTime(c.redeemed_at)} · ${c.method} · saved ${formatMoney(c.savings_cents)}` : "—"}</td>
+            <td className="px-4 py-3">{c.redeemed_at ? <>{formatDateTime(c.redeemed_at)} · {c.method} · saved <span className="font-display">{formatMoney(c.savings_cents)}</span></> : "—"}</td>
           </tr>
         ))}
       </Table>

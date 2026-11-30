@@ -19,6 +19,7 @@ import { BusinessAvatar } from "@/components/business-avatar";
 import { MiniMap } from "@/components/mini-map";
 import { ReportDialog } from "@/components/report-dialog";
 import { Badge } from "@/components/ui/badge";
+import { MoneyText } from "@/components/money-text";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ p?: string }> };
 
@@ -186,7 +187,7 @@ export default async function DealPage({ params, searchParams }: Props) {
           {d.description ? (
             <section className="mt-8">
               <h2 className="text-lg font-extrabold">About this deal</h2>
-              <p className="mt-2 text-[15.5px] leading-relaxed whitespace-pre-line text-ink/85">{d.description}</p>
+              <p className="mt-2 text-[15.5px] leading-relaxed whitespace-pre-line text-ink/85"><MoneyText text={d.description} /></p>
             </section>
           ) : null}
 
@@ -198,7 +199,7 @@ export default async function DealPage({ params, searchParams }: Props) {
                 <li>2. Show your QR code or code to staff.</li>
                 <li>3. Pay {d.business_name} directly.</li>
               </ol>
-              {d.redemption_instructions ? <p className="mt-3 rounded-xl bg-paper p-3 text-sm">{d.redemption_instructions}</p> : null}
+              {d.redemption_instructions ? <p className="mt-3 rounded-xl bg-paper p-3 text-sm"><MoneyText text={d.redemption_instructions} /></p> : null}
             </div>
             <div className="rounded-[var(--radius-card)] border border-line p-5">
               <h2 className="flex items-center gap-2 font-extrabold"><AlertCircle className="size-5" aria-hidden /> Good to know</h2>
@@ -206,7 +207,7 @@ export default async function DealPage({ params, searchParams }: Props) {
                 <li>Valid {formatDateTime(d.starts_at, d.timezone)} – {formatDateTime(d.ends_at, d.timezone)}</li>
                 <li>Limit {d.per_customer_limit} per customer</li>
                 {price.variable ? <li>Staff confirm your bill total when you redeem</li> : null}
-                {d.restrictions ? <li className="whitespace-pre-line">{d.restrictions}</li> : null}
+                {d.restrictions ? <li className="whitespace-pre-line"><MoneyText text={d.restrictions} /></li> : null}
               </ul>
             </div>
           </section>

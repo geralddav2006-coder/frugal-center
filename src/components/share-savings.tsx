@@ -24,7 +24,7 @@ export function ShareSavings({ initialUrl, totalLabel, count }: { initialUrl: st
       <DialogContent title="Share your savings" description="Your share card shows only your first name, total saved and number of deals — never where you shopped or when.">
         <div className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white">
           <p className="text-sm text-white/70">I&apos;ve saved</p>
-          <p className="text-5xl font-extrabold tracking-tight text-lime">{totalLabel}</p>
+          <p className="font-display text-5xl font-extrabold tracking-tight text-lime">{totalLabel}</p>
           <p className="mt-2 text-sm text-white/80">on {count} local {count === 1 ? "deal" : "deals"} with Frugal Center</p>
           <div aria-hidden className="absolute -right-10 -bottom-12 size-40 rounded-full bg-lime/20 blur-2xl" />
         </div>

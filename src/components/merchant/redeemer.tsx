@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { QrScanner } from "./qr-scanner";
+import { MoneyText } from "@/components/money-text";
 
 type Method = "qr" | "code";
 type Done = { savingsCents: number; originalCents: number; finalCents: number; title: string };
@@ -102,7 +103,7 @@ export function Redeemer({ initialToken }: { initialToken: string | null }) {
       <div className="rounded-[28px] bg-lime p-8 text-center" role="status" aria-live="polite">
         <CheckCircle2 className="mx-auto size-16" aria-hidden />
         <h2 className="mt-3 text-3xl font-extrabold">Redemption Successful</h2>
-        <p className="mt-1 text-lg font-semibold">{done.title}</p>
+        <p className="mt-1 text-lg font-semibold"><MoneyText text={done.title} /></p>
         <div className="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-3">
           <div className="rounded-2xl bg-white/70 p-4"><p className="text-xs font-semibold">Collect from customer</p><p className="font-display text-2xl font-extrabold tabular">{formatMoney(done.finalCents, { exact: true })}</p></div>
           <div className="rounded-2xl bg-white/70 p-4"><p className="text-xs font-semibold">Customer saved</p><p className="font-display text-2xl font-extrabold tabular">{formatMoney(done.savingsCents, { exact: true })}</p></div>
@@ -131,7 +132,7 @@ export function Redeemer({ initialToken }: { initialToken: string | null }) {
         <div className="grid gap-4 p-5">
           <div>
             <p className="text-xs font-semibold text-muted">{DEAL_TYPE_META[t.type].label}</p>
-            <p className="text-xl font-extrabold">{t.title}</p>
+            <p className="text-xl font-extrabold"><MoneyText text={t.title} /></p>
             <p className="text-[15px] font-semibold">{v.priceLabel}</p>
           </div>
           <dl className="grid gap-2 rounded-2xl bg-paper p-4 text-sm">
@@ -141,7 +142,7 @@ export function Redeemer({ initialToken }: { initialToken: string | null }) {
             {t.slot_starts_at ? <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-muted"><CalendarClock className="size-4" aria-hidden />Appointment</dt><dd className="font-semibold">{formatDayTime(t.slot_starts_at, t.timezone)}</dd></div> : null}
             {t.type === "slow_hours" ? <div className="flex justify-between gap-3"><dt className="text-muted">Valid hours</dt><dd className="font-semibold">{windowLabel(t)}</dd></div> : null}
             {v.redeemedAt ? <div className="flex justify-between gap-3"><dt className="text-muted">Redeemed</dt><dd className="font-semibold">{formatDateTime(v.redeemedAt, t.timezone)}</dd></div> : null}
-            {v.redemption ? <div className="flex justify-between gap-3"><dt className="text-muted">Paid / saved</dt><dd className="font-semibold">{formatMoney(v.redemption.final_amount_cents, { exact: true })} / {formatMoney(v.redemption.savings_cents, { exact: true })}</dd></div> : null}
+            {v.redemption ? <div className="flex justify-between gap-3"><dt className="text-muted">Paid / saved</dt><dd className="font-display font-semibold">{formatMoney(v.redemption.final_amount_cents, { exact: true })} / {formatMoney(v.redemption.savings_cents, { exact: true })}</dd></div> : null}
           </dl>
           {t.restrictions ? <p className="text-sm text-muted">{t.restrictions}</p> : null}
 
@@ -152,14 +153,14 @@ export function Redeemer({ initialToken }: { initialToken: string | null }) {
                 <Field label="Bill before discount" htmlFor="r-orig">
                   <Input id="r-orig" inputMode="decimal" value={orig} placeholder="0.00" onChange={(e) => setOrig(e.target.value.replace(/[^\d.]/g, ""))} />
                 </Field>
-                <Field label="Customer pays" htmlFor="r-final" hint={expected != null ? `Expected ${formatMoney(expected, { exact: true })}` : undefined}>
+                <Field label="Customer pays" htmlFor="r-final" hint={expected != null ? <>Expected <span className="font-display">{formatMoney(expected, { exact: true })}</span></> : undefined}>
                   <Input id="r-final" inputMode="decimal" value={final} placeholder={expected != null ? (expected / 100).toFixed(2) : "0.00"} onChange={(e) => setFinal(e.target.value.replace(/[^\d.]/g, ""))} />
                 </Field>
               </div>
             </div>
           ) : null}
           {v.canRedeem && v.fixedAmounts ? (
-            <p className="rounded-2xl bg-lime-soft p-4 text-[15px]">Collect <strong>{formatMoney(v.fixedAmounts.finalCents, { exact: true })}</strong> from the customer (regular {formatMoney(v.fixedAmounts.originalCents, { exact: true })}).</p>
+            <p className="rounded-2xl bg-lime-soft p-4 text-[15px]">Collect <strong className="font-display">{formatMoney(v.fixedAmounts.finalCents, { exact: true })}</strong> from the customer (regular <span className="font-display">{formatMoney(v.fixedAmounts.originalCents, { exact: true })}</span>).</p>
           ) : null}
 
           {error ? <p className="flex gap-2 rounded-xl bg-[#fde8e7] p-3 text-sm font-medium text-danger" role="alert"><AlertTriangle className="size-4 shrink-0" aria-hidden />{error}</p> : null}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Map as LMap, Marker } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { cn } from "@/lib/utils";
+import { MoneyText } from "@/components/money-text";
 
 export interface MapDeal {
   id: string;
@@ -84,8 +85,8 @@ export function DealsMap({ deals, center, className }: { deals: MapDeal[]; cente
           </div>
           <div className="min-w-0 py-1">
             <p className="truncate text-xs font-semibold text-muted">{sel.business}{sel.distance ? ` · ${sel.distance}` : ""}</p>
-            <p className="truncate font-bold">{sel.title}</p>
-            <p className="mt-0.5 text-sm"><span className="font-extrabold">{sel.price}</span> {sel.original ? <span className="text-muted line-through">{sel.original}</span> : null}</p>
+            <p className="truncate font-bold"><MoneyText text={sel.title} /></p>
+            <p className="mt-0.5 text-sm"><span className="font-display font-extrabold">{sel.price}</span> {sel.original ? <span className="font-display text-muted line-through">{sel.original}</span> : null}</p>
           </div>
         </Link>
       ) : null}

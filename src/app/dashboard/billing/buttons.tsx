@@ -17,7 +17,7 @@ export function BillingButtons({ active, stripe, demo, hasCustomer, isDemoPlan, 
       <div className="flex flex-wrap gap-2">
         {!active || freeUntil ? (
           <Button variant={freeUntil ? "outline" : "lime"} size="lg" disabled={pending} onClick={() => go(startCheckoutAction)}>
-            {pending ? <Loader2 className="animate-spin" /> : <Zap />} {freeUntil ? `Keep going after ${freeUntil} ($29/month)` : "Subscribe — $29/month"}
+            {pending ? <Loader2 className="animate-spin" /> : <Zap />} {freeUntil ? <>Keep going after {freeUntil} (<span className="font-display">$29</span>/month)</> : <>Subscribe — <span className="font-display">$29</span>/month</>}
           </Button>
         ) : null}
         {hasCustomer ? <Button variant="outline" size="lg" disabled={pending} onClick={() => go(openBillingPortalAction)}><ExternalLink /> Manage billing</Button> : null}

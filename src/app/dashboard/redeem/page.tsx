@@ -4,6 +4,7 @@ import { recentRedemptions } from "@/server/services/redemption";
 import { relativeAgo } from "@/lib/time";
 import { formatMoney, privateName } from "@/lib/utils";
 import { Redeemer } from "@/components/merchant/redeemer";
+import { MoneyText } from "@/components/money-text";
 
 export const metadata = { title: "Redeem" };
 
@@ -23,7 +24,7 @@ export default async function RedeemPage({ searchParams }: { searchParams: Promi
             {recent.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{r.title}</p>
+                  <p className="truncate font-semibold"><MoneyText text={r.title} /></p>
                   <p className="text-muted">{privateName(r.full_name)} · {r.method === "qr" ? "QR" : "Code"} · {relativeAgo(r.redeemed_at)}</p>
                 </div>
                 <span className="shrink-0 font-bold font-display tabular">{formatMoney(r.final_amount_cents, { exact: true })}</span>
