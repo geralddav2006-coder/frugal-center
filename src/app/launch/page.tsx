@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand";
 import { LaunchFlow } from "@/components/launch/launch-flow";
-import { HolidayRibbon } from "@/components/holiday/holiday";
 
 export const metadata: Metadata = {
   title: "Bring Frugal Center to your town",
@@ -19,7 +18,6 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
   const step = STEPS.includes(sp.step as (typeof STEPS)[number]) ? (sp.step as (typeof STEPS)[number]) : null;
   return (
     <div className="flex min-h-dvh flex-col bg-white">
-      <HolidayRibbon />
       <header className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4 sm:px-6">
         <Logo />
         <Link href="/" className="rounded-full px-3 py-2 text-sm font-semibold text-muted hover:bg-mist hover:text-ink">Explore Deals</Link>

@@ -9,7 +9,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const viewer = await requireAdmin();
   return (
     <div className="min-h-dvh bg-paper">
-      <header className="holiday-lights sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-lg">
+      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
           <Logo href="/admin" />
           <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold tracking-wide text-lime uppercase">Admin</span>
