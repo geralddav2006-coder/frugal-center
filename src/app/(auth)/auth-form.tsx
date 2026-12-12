@@ -1,5 +1,5 @@
 "use client";
-import { startTransition, useActionState, useRef } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,10 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState<State, FormData>(action as never, null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passRef = useRef<HTMLInputElement>(null);
+  // Our own checks instead of the browser's: its pop-up warnings are easy to miss (or never show)
+  // after a password manager or autofill fills the fields, which made the form look stuck.
+  const [clientError, setClientError] = useState<string | null>(null);
+  const error = clientError ?? (state && !state.ok ? state.error : null);
 
   if (state?.ok && state.needsEmailConfirmation) {
     return (
@@ -56,26 +60,40 @@ export function AuthForm({
 
       <form
         className="grid gap-4"
+        noValidate
+        onChange={() => setClientError(null)}
         // Submit without React's automatic form reset, so a failed attempt keeps what was typed.
         onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
+          // Autofill sometimes adds a stray space around the email.
+          const email = String(data.get("email") ?? "").trim();
+          data.set("email", email);
+          const password = String(data.get("password") ?? "");
+          const name = String(data.get("fullName") ?? "").trim();
+          const problem =
+            mode === "signup" && name.length < 2 ? "Enter your name." :
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Enter a valid email address." :
+            !password ? "Enter your password." :
+            mode === "signup" && password.length < 8 ? "Use at least 8 characters for your password." : null;
+          setClientError(problem);
+          if (problem) return;
           startTransition(() => formAction(data));
         }}
       >
         <input type="hidden" name="next" value={next} />
         {mode === "signup" ? (
           <Field label="Your name" htmlFor="fullName">
-            <Input id="fullName" name="fullName" autoComplete="name" required minLength={2} maxLength={80} placeholder="Maya Chen" />
+            <Input id="fullName" name="fullName" autoComplete="name" required maxLength={80} placeholder="Maya Chen" />
           </Field>
         ) : null}
         <Field label="Email" htmlFor="email">
-          <Input ref={emailRef} id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
+          <Input ref={emailRef} id="email" name="email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={mode === "login" ? "username" : "email"} required placeholder="you@example.com" />
         </Field>
         <Field label="Password" htmlFor="password" hint={mode === "signup" ? "At least 8 characters." : undefined}>
-          <Input ref={passRef} id="password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={8} />
+          <Input ref={passRef} id="password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required />
         </Field>
-        {state && !state.ok ? <p className="rounded-xl bg-[#fde8e7] p-3 text-sm font-medium text-danger" role="alert">{state.error}</p> : null}
+        {error ? <p className="rounded-xl bg-[#fde8e7] p-3 text-sm font-medium text-danger" role="alert">{error}</p> : null}
         <Button type="submit" size="lg" disabled={pending} className="mt-1 w-full">
           {pending ? <Loader2 className="animate-spin" /> : null}
           {mode === "login" ? "Sign in" : "Create account"}

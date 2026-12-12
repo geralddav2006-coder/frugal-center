@@ -47,6 +47,21 @@
 }
 
 @layer base {
+  /* Browser autofill paints fields yellow/blue and can hide the text. Keep our white field and ink text. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink);
+    caret-color: var(--color-ink);
+    -webkit-box-shadow: 0 0 0 1000px #fff inset;
+    box-shadow: 0 0 0 1000px #fff inset;
+    transition: background-color 600000s 0s, color 600000s 0s;
+  }
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #fff inset, 0 0 0 2px rgb(25 25 25 / 0.1);
+    box-shadow: 0 0 0 1000px #fff inset, 0 0 0 2px rgb(25 25 25 / 0.1);
+  }
+
   * {
     border-color: var(--color-line);
   }
