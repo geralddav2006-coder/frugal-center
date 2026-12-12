@@ -8,6 +8,13 @@ import { Button } from "@/components/ui/button";
 import { Faq } from "@/components/for-business/faq";
 import { getViewer } from "@/server/auth";
 import { FOUNDING_FREE_DAYS } from "@/server/services/billing";
+import { SmartImage } from "@/components/smart-image";
+import { CountdownInline } from "@/components/deals/countdown";
+import { requestTime } from "@/lib/request-time";
+
+// Hero mockup: the kind of offer a local shop actually posts (illustrative, not a real business).
+const EXAMPLE_PHOTO = "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80";
+const EXAMPLE_ENDS_IN_MS = ((2 * 24 + 5) * 60 + 12) * 60 * 1000;
 
 export const metadata: Metadata = {
   title: "Frugal Center for Business — start free, no commissions",
@@ -36,6 +43,7 @@ const FAQ = [
 
 export default async function ForBusinessPage() {
   const viewer = await getViewer();
+  const now = requestTime();
   const isMember = !!viewer?.memberships.length;
   const startHref = viewer ? (isMember ? "/dashboard" : "/for-business/start") : "/signup?next=/for-business/start";
   const free = FOUNDING_FREE_DAYS > 0;
@@ -80,18 +88,35 @@ export default async function ForBusinessPage() {
           <div className="relative mx-auto w-full max-w-[300px] sm:max-w-sm" aria-hidden>
             <div className="absolute -inset-8 -z-10 rounded-[48px] bg-[radial-gradient(circle_at_70%_30%,#e0fdeb,transparent_60%)]" />
             <div className="rounded-[32px] border-[8px] border-ink bg-white p-3.5 text-left shadow-[var(--shadow-lift)] sm:rounded-[36px] sm:border-[10px] sm:p-4">
-              <div className="flex items-center justify-between text-xs font-semibold text-muted"><span>Redeem</span><span>Broadway Bakery</span></div>
-              <div className="mt-3 rounded-2xl bg-ink p-4 text-white sm:p-5">
-                <p className="text-xs text-white/60">Voucher verified</p>
-                <p className="mt-1 text-lg font-extrabold">Surprise Pastry Box</p>
-                <p className="text-sm text-white/70"><span className="font-display">$9</span> instead of <span className="font-display">$20</span> · <span className="font-display">55% OFF</span></p>
-                <div className="mt-4 flex items-center gap-2 rounded-xl bg-lime px-3 py-2.5 text-sm font-extrabold text-ink"><Check className="size-4" /> Redemption Successful</div>
+              <div className="flex items-center justify-between text-xs font-semibold text-muted">
+                <span>Your deal</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-soft px-2 py-0.5 font-bold text-lime-ink"><span className="size-1.5 rounded-full bg-lime" />Live now</span>
+              </div>
+              <div className="relative mt-3 aspect-[4/3] overflow-hidden rounded-2xl bg-mist">
+                <SmartImage src={EXAMPLE_PHOTO} alt="" sizes="320px" fallbackLabel="Your Pizza Shop" />
+                <span className="absolute top-2.5 left-2.5 rounded-full bg-lime px-2.5 py-1 font-display text-[12px] font-extrabold text-ink shadow-sm">30% OFF</span>
+                <span className="absolute bottom-2.5 left-2.5 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">Off-peak</span>
+              </div>
+              <p className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-muted">Your Pizza Shop <span aria-hidden>·</span> <MapPin className="size-3" /> 0.4 mi</p>
+              <p className="mt-0.5 text-[16px] font-bold tracking-tight">Weekday lunch: 2 slices + a drink</p>
+              <p className="mt-1 flex items-baseline gap-2">
+                <span className="font-display text-[18px] font-extrabold tabular">$7</span>
+                <span className="font-display text-sm text-muted tabular line-through decoration-muted/60">$10</span>
+              </p>
+              <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[13px] text-muted">
+                <CountdownInline to={new Date(now + EXAMPLE_ENDS_IN_MS).toISOString()} serverNow={now} />
+                <span aria-hidden>·</span>
+                <span className="truncate">Mon–Fri 11–2</span>
+              </div>
+              <div className="mt-3">
+                <div className="h-2 overflow-hidden rounded-full bg-paper ring-1 ring-line"><div className="h-full w-[57%] rounded-full bg-lime" /></div>
+                <p className="mt-1 font-display text-[11px] font-bold text-lime-ink">23 of 40 left</p>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                {[["Claims", "41"], ["Redeemed", "33"], ["Followers", "212"]].map(([k, v]) => (
-                  <div key={k} className="rounded-xl bg-paper p-2.5">
-                    <p className="text-lg font-extrabold">{v}</p>
-                    <p className="text-[11px] text-muted">{k}</p>
+                {[["Claims", "17"], ["Redeemed", "12"], ["New followers", "9"]].map(([k, v]) => (
+                  <div key={k} className="rounded-xl bg-paper p-2">
+                    <p className="font-display text-base font-extrabold">{v}</p>
+                    <p className="text-[10.5px] leading-tight text-muted">{k}</p>
                   </div>
                 ))}
               </div>
