@@ -90,7 +90,16 @@ export function AuthForm({
         <Field label="Email" htmlFor="email">
           <Input ref={emailRef} id="email" name="email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete={mode === "login" ? "username" : "email"} required placeholder="you@example.com" />
         </Field>
-        <Field label="Password" htmlFor="password" hint={mode === "signup" ? "At least 8 characters." : undefined}>
+        <Field
+          label={mode === "login" ? (
+            <span className="flex items-baseline justify-between gap-3">
+              Password
+              <Link href="/forgot-password" className="text-[13px] font-semibold text-muted underline underline-offset-4 hover:text-ink">Forgot password?</Link>
+            </span>
+          ) : "Password"}
+          htmlFor="password"
+          hint={mode === "signup" ? "At least 8 characters." : undefined}
+        >
           <Input ref={passRef} id="password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required />
         </Field>
         {error ? <p className="rounded-xl bg-[#fde8e7] p-3 text-sm font-medium text-danger" role="alert">{error}</p> : null}

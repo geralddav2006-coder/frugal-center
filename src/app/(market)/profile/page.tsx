@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell, ChevronRight, Flag, Heart, LayoutDashboard, MapPin, PiggyBank, ScanLine, Shield, Store, Ticket } from "lucide-react";
-import { requireViewer } from "@/server/auth";
+import { ownedBusinesses, requireViewer } from "@/server/auth";
 import { getDb } from "@/server/db";
 import { env, integrations } from "@/server/env";
 import { getViewerLocation } from "@/server/location";
@@ -12,17 +12,20 @@ import { LocationPicker } from "@/components/layout/location-picker";
 import { BusinessAvatar } from "@/components/business-avatar";
 import { PreferencesForm, NameForm } from "./forms";
 import { SignOutButton } from "./sign-out";
+import { DeleteAccount } from "./delete-account";
+import { FlashToast } from "@/components/welcome-toast";
 
 export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const viewer = await requireViewer("/profile");
   const db = await getDb();
-  const [prefs, loc, areas, [created]] = await Promise.all([
+  const [prefs, loc, areas, [created], owned] = await Promise.all([
     getPreferences(db, viewer.id),
     getViewerLocation(viewer),
     listLaunchAreas(db),
     db.query<{ created_at: Date }>(`select created_at from public.profiles where id = $1`, [viewer.id]),
+    ownedBusinesses(db, viewer.id),
   ]);
   const links = [
     { href: "/my-deals", label: "Active vouchers", icon: Ticket },
@@ -150,6 +153,10 @@ export default async function ProfilePage() {
       </nav>
 
       <div className="mt-8"><SignOutButton /></div>
+      <div className="mt-10 border-t border-line pt-6">
+        <DeleteAccount businesses={owned.map((b) => b.name)} />
+      </div>
+      <FlashToast param="password" message="Password updated. You're signed in." />
     </div>
   );
 }

@@ -54,6 +54,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <>
       <Suspense>
         <FlashToast param="welcome" message="Welcome to Frugal Center! Start exploring deals near you." />
+        <FlashToast param="deleted" message="Your account was deleted." />
       </Suspense>
       <section className="bg-paper">
         <div className="mx-auto max-w-7xl px-5 pt-6 pb-5 sm:px-6 sm:pt-14 sm:pb-6 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:items-center lg:gap-12 lg:px-8">

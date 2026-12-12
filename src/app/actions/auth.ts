@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { run } from "@/server/action";
-import { signIn, signOut, signUp } from "@/server/auth";
+import { deleteAccount, getViewer, requestPasswordReset, resetPassword, signIn, signOut, signUp } from "@/server/auth";
 import { env, integrations } from "@/server/env";
 import { DomainError } from "@/server/services/common";
 
@@ -66,4 +66,32 @@ export async function googleSignInAction(next: string) {
   });
   if (res.ok) redirect(res.url);
   return res;
+}
+
+export async function requestPasswordResetAction(_: unknown, form: FormData) {
+  return run(async () => requestPasswordReset(String(form.get("email") ?? "")));
+}
+
+export async function resetPasswordAction(_: unknown, form: FormData) {
+  const token = String(form.get("token") ?? "") || null;
+  const res = await run(async () => {
+    await resetPassword({ token, password: String(form.get("password") ?? "") });
+    return {};
+  });
+  if (!res.ok) return res;
+  revalidatePath("/", "layout");
+  redirect("/profile?password=updated");
+}
+
+export async function deleteAccountAction(confirmText: string) {
+  const res = await run(async () => {
+    if (confirmText.trim().toUpperCase() !== "DELETE") throw new DomainError("invalid", "Type DELETE to confirm.");
+    const viewer = await getViewer();
+    if (!viewer) throw new DomainError("auth", "Sign in again to delete your account.");
+    await deleteAccount(viewer.id);
+    return {};
+  });
+  if (!res.ok) return res;
+  revalidatePath("/", "layout");
+  redirect("/?deleted=1");
 }
