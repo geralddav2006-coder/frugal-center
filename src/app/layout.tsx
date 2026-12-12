@@ -3,6 +3,7 @@ import { Archivo, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import { env } from "@/server/env";
 import "./globals.css";
+import { RecoveryForwarder } from "@/components/recovery-forwarder";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 // Headings: Archivo variable font with the width axis, rendered expanded (see globals.css)
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${jakarta.variable} ${archivo.variable}`}>
       <body className="min-h-dvh">
         {children}
+        <RecoveryForwarder />
         <Toaster position="top-center" toastOptions={{ classNames: { toast: "!rounded-2xl !font-sans !text-[15px]" } }} />
       </body>
     </html>

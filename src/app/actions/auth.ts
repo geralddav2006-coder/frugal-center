@@ -75,7 +75,12 @@ export async function requestPasswordResetAction(_: unknown, form: FormData) {
 export async function resetPasswordAction(_: unknown, form: FormData) {
   const token = String(form.get("token") ?? "") || null;
   const res = await run(async () => {
-    await resetPassword({ token, password: String(form.get("password") ?? "") });
+    await resetPassword({
+      token,
+      password: String(form.get("password") ?? ""),
+      accessToken: String(form.get("access_token") ?? "") || null,
+      refreshToken: String(form.get("refresh_token") ?? "") || null,
+    });
     return {};
   });
   if (!res.ok) return res;

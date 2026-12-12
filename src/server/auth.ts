@@ -269,10 +269,12 @@ export async function requestPasswordReset(emailRaw: string): Promise<{ devLink?
       await sendEmail({ to: email, ...resetEmail(`${env.appUrl}/reset-password?token=${encodeURIComponent(token)}`) });
       return {};
     }
-    // No email service of our own: Supabase sends its reset email, which signs the person in on this device.
-    const { supabaseServer } = await import("./supabase");
-    const sb = await supabaseServer();
-    await sb.auth.resetPasswordForEmail(email, { redirectTo: `${env.appUrl}/auth/callback?next=/reset-password` });
+    // No email service of our own: Supabase sends its reset email. Ask for the link style that carries
+    // the sign-in in the URL fragment (not a one-browser code), so it works on any device. If Supabase
+    // sends people to the home page instead, the RecoveryForwarder in the root layout passes it on.
+    const { createClient } = await import("@supabase/supabase-js");
+    const anon = createClient(env.supabaseUrl!, env.supabaseAnonKey!, { auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false } });
+    await anon.auth.resetPasswordForEmail(email, { redirectTo: `${env.appUrl}/reset-password` });
     return {};
   }
 
@@ -292,7 +294,7 @@ export async function requestPasswordReset(emailRaw: string): Promise<{ devLink?
 }
 
 /** Sets a new password from a reset link (token), or for someone the reset link already signed in. Signs them in. */
-export async function resetPassword(input: { token: string | null; password: string }) {
+export async function resetPassword(input: { token: string | null; password: string; accessToken?: string | null; refreshToken?: string | null }) {
   const { password } = input;
   if (password.length < 8) throw new DomainError("invalid", "Use at least 8 characters for your password.");
   if (password.length > 128) throw new DomainError("invalid", "That password is too long.");
@@ -303,6 +305,10 @@ export async function resetPassword(input: { token: string | null; password: str
     const sb = await supabaseServer();
     if (input.token) {
       const { error } = await sb.auth.verifyOtp({ type: "recovery", token_hash: input.token });
+      if (error) throw expired;
+    } else if (input.accessToken && input.refreshToken) {
+      // From Supabase's own reset email: the link's fragment carries a short-lived recovery session.
+      const { error } = await sb.auth.setSession({ access_token: input.accessToken, refresh_token: input.refreshToken });
       if (error) throw expired;
     } else {
       // Only right after Supabase's own reset link (the callback marks this browser for 15 minutes).
