@@ -5,7 +5,7 @@ import { getDb } from "@/server/db";
 import { getViewer } from "@/server/auth";
 import { run, requireSignedIn } from "@/server/action";
 import { DomainError } from "@/server/services/common";
-import { assertAdmin, resolveReport, reviewBusiness, setBusinessSuspended, setDealRemoved } from "@/server/services/admin";
+import { assertAdmin, resolveReport, approveAllPending, reviewBusiness, setBusinessSuspended, setDealRemoved } from "@/server/services/admin";
 import { isDemo } from "@/server/env";
 
 async function admin() {
@@ -13,6 +13,15 @@ async function admin() {
   const db = await getDb();
   await assertAdmin(db, v.id); // re-checked against the database on every action
   return { v, db };
+}
+
+export async function approveAllPendingAction() {
+  const res = await run(async () => {
+    const { v, db } = await admin();
+    return { count: await approveAllPending(db, v.id) };
+  });
+  revalidatePath("/admin", "layout");
+  return res;
 }
 
 export async function reviewBusinessAction(businessId: string, decision: "approved" | "rejected") {

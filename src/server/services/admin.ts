@@ -45,6 +45,17 @@ export async function reviewBusiness(q: Queryable, adminId: string, businessId: 
   await audit(q, adminId, `business.${decision}`, "business", businessId);
 }
 
+/** Approve every business still waiting for review. Returns how many were approved. */
+export async function approveAllPending(q: Queryable, adminId: string) {
+  await assertAdmin(q, adminId);
+  const rows = await q.query<{ id: string }>(
+    `update public.businesses set review_status = 'approved'::public.review_status, reviewed_at = now()
+     where review_status = 'pending' returning id`,
+  );
+  for (const r of rows) await audit(q, adminId, "business.approved", "business", r.id, { bulk: true });
+  return rows.length;
+}
+
 /** Suspension hides the business and all its deals and blocks publishing. Issued vouchers stay viewable by customers. */
 export async function setBusinessSuspended(q: Queryable, adminId: string, businessId: string, suspended: boolean, reason?: string) {
   await assertAdmin(q, adminId);

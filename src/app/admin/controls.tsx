@@ -3,7 +3,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { removeDealAction, resetDemoAction, resolveReportAction, reviewBusinessAction, suspendBusinessAction } from "@/app/actions/admin";
+import { approveAllPendingAction, removeDealAction, resetDemoAction, resolveReportAction, reviewBusinessAction, suspendBusinessAction } from "@/app/actions/admin";
 
 function useAct() {
   const router = useRouter();
@@ -68,6 +68,22 @@ export function ResetDemo() {
     <Button variant="outline" size="sm" disabled={pending}
       onClick={() => window.confirm("Wipe the local demo database and reseed it? You'll need to sign in again.") && act(resetDemoAction, "Demo data reset. Sign in again.")}>
       Reset demo data
+    </Button>
+  );
+}
+
+export function ApproveAllPending({ count }: { count: number }) {
+  const { pending, act } = useAct();
+  return (
+    <Button size="sm" variant="lime" disabled={pending}
+      onClick={() => {
+        if (!confirm(`Approve all ${count} pending ${count === 1 ? "business" : "businesses"}?`)) return;
+        act(async () => {
+          const r = await approveAllPendingAction();
+          return r.ok ? { ok: true } : r;
+        }, `Approved ${count} ${count === 1 ? "business" : "businesses"}`);
+      }}>
+      Approve all pending ({count})
     </Button>
   );
 }

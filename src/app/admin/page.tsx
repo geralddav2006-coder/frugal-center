@@ -6,7 +6,7 @@ import { categoryName } from "@/lib/deals";
 import { formatDateTime } from "@/lib/time";
 import { cn, formatMoney, privateName } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { BusinessControls, DealControls, ReportControls, ResetDemo } from "./controls";
+import { ApproveAllPending, BusinessControls, DealControls, ReportControls, ResetDemo } from "./controls";
 import { MoneyText } from "@/components/money-text";
 
 const TABS = [
@@ -66,7 +66,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   async function Businesses() {
     const rows = await listBusinessesAdmin(db);
+    const pendingCount = rows.filter((b) => b.review_status === "pending").length;
     return (
+      <>
+      {pendingCount ? <div className="mb-3 flex justify-end"><ApproveAllPending count={pendingCount} /></div> : null}
       <Table head={["Business", "Owner", "Review", "Subscription", "Deals", "Reports", ""]}>
         {rows.map((b) => (
           <tr key={b.id} className={b.suspended_at ? "bg-[#fde8e7]/40" : ""}>
@@ -80,6 +83,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </tr>
         ))}
       </Table>
+      </>
     );
   }
 
